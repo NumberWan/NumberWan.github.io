@@ -3,58 +3,68 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Test · Round · Lane · 一個大輪</title>
+  <title>Test · Round · Lane</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #eef2f6;
-      --ink: #14213d;
-      --muted: #5c6b7a;
-      --line: #c9d3de;
+      --bg: #f0f3f7;
+      --ink: #1a2332;
+      --muted: #5a6b7d;
+      --line: #c5d0dc;
       --card: #ffffff;
-      --host: #fff4e8;
-      --lane: #e8f1ff;
-      --harness: #e8f7ef;
+      --host: #fff1e6;
+      --lane: #e7f0ff;
+      --harness: #e6f6ec;
       --agent: #c2410c;
-      --caller: #5b4db8;
+      --caller: #4f46a8;
       --measure: #0f766e;
-      --close: #be123c;
-      --serif: "Iowan Old Style", "Palatino Linotype", "Noto Serif CJK TC", Georgia, serif;
-      --sans: "Avenir Next", "Segoe UI", "Noto Sans CJK TC", "PingFang TC", sans-serif;
-      --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      --close: #b91c1c;
+      --loop: #475569;
+      --serif: "IBM Plex Serif", "Noto Serif CJK TC", Georgia, serif;
+      --sans: "IBM Plex Sans", "Noto Sans CJK TC", "PingFang TC", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #dfe8f4 0%, transparent 60%),
+        radial-gradient(900px 420px at 100% 0%, #e8efe8 0%, transparent 55%),
+        var(--bg);
       color: var(--ink);
       font-family: var(--sans);
       line-height: 1.45;
     }
     .page {
-      width: min(1200px, calc(100% - 32px));
-      margin: 24px auto 64px;
+      width: min(1180px, calc(100% - 32px));
+      margin: 28px auto 72px;
     }
     .eyebrow {
       color: var(--muted);
-      font-size: 13px;
-      letter-spacing: 0.04em;
+      font-size: 12px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       margin: 0 0 8px;
+      font-family: var(--mono);
     }
     h1 {
       font-family: var(--serif);
       font-weight: 500;
-      font-size: clamp(28px, 4vw, 40px);
+      font-size: clamp(26px, 3.4vw, 36px);
       margin: 0 0 8px;
+      letter-spacing: -0.02em;
     }
     .lede {
-      max-width: 48rem;
+      max-width: 46rem;
       color: var(--muted);
-      margin: 0 0 20px;
+      margin: 0 0 22px;
+      font-size: 15px;
     }
     .shell {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 280px;
+      grid-template-columns: minmax(0, 1fr) 300px;
       gap: 16px;
       align-items: start;
     }
@@ -65,14 +75,14 @@
     .board, .side {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 18px;
-      box-shadow: 0 10px 30px rgba(20, 33, 61, 0.05);
+      border-radius: 16px;
     }
     .board { padding: 14px; }
     .side {
-      padding: 18px;
+      padding: 18px 18px 16px;
       position: sticky;
       top: 16px;
+      min-height: 360px;
     }
     .toolbar {
       display: flex;
@@ -88,10 +98,11 @@
       background: #fff;
       color: var(--ink);
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 7px 13px;
+      font-size: 14px;
     }
-    button:hover { border-color: #94a3b8; }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button:hover { border-color: #8fa0b3; }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
     button.active {
       background: var(--ink);
       color: #fff;
@@ -101,17 +112,18 @@
       margin-left: auto;
       color: var(--muted);
       font-size: 13px;
+      font-family: var(--mono);
     }
     .canvas-wrap {
       overflow: auto;
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       background: #fff;
     }
     svg {
       display: block;
-      width: 980px;
-      max-width: none;
+      width: 100%;
+      min-width: 920px;
       height: auto;
     }
     .zone-fill-host { fill: var(--host); }
@@ -120,18 +132,17 @@
     .zone-label {
       fill: var(--muted);
       font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-family: var(--sans);
+      letter-spacing: 0.06em;
+      font-family: var(--mono);
     }
     .box {
       fill: #fff;
-      stroke: #94a3b8;
-      stroke-width: 1.2;
+      stroke: #9aa8b8;
+      stroke-width: 1.25;
     }
     .box-title {
       fill: var(--ink);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       font-family: var(--sans);
     }
@@ -142,10 +153,10 @@
     }
     .edge {
       fill: none;
-      stroke-width: 2;
+      stroke-width: 2.1;
       stroke-linecap: round;
       stroke-linejoin: round;
-      opacity: 0.22;
+      opacity: 0.18;
       transition: opacity 120ms ease;
       marker-end: url(#arrow);
     }
@@ -155,14 +166,14 @@
     .edge.measure { stroke: var(--measure); }
     .edge.close { stroke: var(--close); }
     .edge.loop {
-      stroke: #475569;
+      stroke: var(--loop);
       stroke-dasharray: 5 4;
       marker-end: url(#arrow-loop);
     }
     .badge { cursor: pointer; }
     .badge circle {
       fill: #fff;
-      stroke: #475569;
+      stroke: #64748b;
       stroke-width: 1.5;
     }
     .badge text {
@@ -185,17 +196,18 @@
       stroke-width: 2.5;
     }
     .step-id {
-      font-family: var(--serif);
-      font-size: 42px;
+      font-family: var(--mono);
+      font-size: 28px;
       line-height: 1;
-      margin: 0 0 4px;
+      margin: 0 0 6px;
+      letter-spacing: 0.04em;
     }
     .step-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
-      margin: 0 0 16px;
+      margin: 0 0 14px;
     }
-    .kv { display: grid; gap: 12px; margin-bottom: 18px; }
+    .kv { display: grid; gap: 12px; margin-bottom: 16px; }
     .kv dt {
       color: var(--muted);
       font-size: 12px;
@@ -213,7 +225,7 @@
       border-radius: 999px;
       padding: 3px 8px;
       font-size: 12px;
-      background: #fff;
+      background: #f7f9fc;
       font-family: var(--mono);
     }
     .note {
@@ -225,14 +237,14 @@
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px 18px;
+      gap: 10px 16px;
       margin-top: 12px;
       color: var(--muted);
       font-size: 12px;
     }
     .legend i {
       display: inline-block;
-      width: 18px;
+      width: 16px;
       height: 2px;
       margin-right: 6px;
       vertical-align: middle;
@@ -242,7 +254,7 @@
     .legend .caller { color: var(--caller); }
     .legend .measure { color: var(--measure); }
     .legend .close { color: var(--close); }
-    .legend .loop { color: #475569; }
+    .legend .loop { color: var(--loop); }
     .timeline {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -250,20 +262,35 @@
       margin-top: 14px;
     }
     .timeline button {
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 10px 8px;
       text-align: left;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
     }
-    .timeline strong { display: block; font-size: 12px; }
-    .timeline span { color: var(--muted); font-size: 11px; }
+    .timeline strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .timeline span {
+      color: var(--muted);
+      font-size: 11px;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
     .timeline button.active span { color: #cbd5e1; }
   </style>
 </head>
 <body>
   <div class="page">
-    <p class="eyebrow">Test · Round · Lane · parallel_round</p>
+    <p class="eyebrow">Test · Round · Lane</p>
     <h1>一個大輪怎麼交接</h1>
-    <p class="lede">選邊上的編號，看這一手的發送方、接收方、目的和帶過去的東西。Test 開跑前先凍結 gate（影像尺寸、樣本數 N、Round 預算、Lane 條數）。未滿預算會回到主腦；晉升與保留都計入 1 Round。</p>
+    <p class="lede">點編號看這一手誰交給誰。開 Test 前先凍結 gate（尺寸、樣本數 N、Round 預算、Lane 數）。晉升或保留都計 1 Round。</p>
 
     <div class="shell">
       <div class="board">
@@ -276,7 +303,7 @@
         </div>
 
         <div class="canvas-wrap">
-          <svg viewBox="0 0 980 620" width="980" height="620" role="img" aria-label="Test Round Lane 一個大輪交接圖">
+          <svg viewBox="0 0 980 640" role="img" aria-label="Test Round Lane 交接圖">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0 0 L10 5 L0 10 z" fill="#475569" />
@@ -286,69 +313,66 @@
               </marker>
             </defs>
 
-            <rect class="zone-fill-host" x="0" y="0" width="980" height="200" />
-            <rect class="zone-fill-lane" x="0" y="200" width="980" height="160" />
-            <rect class="zone-fill-harness" x="0" y="360" width="980" height="260" />
+            <rect class="zone-fill-host" x="0" y="0" width="980" height="190" />
+            <rect class="zone-fill-lane" x="0" y="190" width="980" height="150" />
+            <rect class="zone-fill-harness" x="0" y="340" width="980" height="300" />
 
-            <text class="zone-label" x="24" y="28">主腦與呼叫方</text>
-            <text class="zone-label" x="24" y="224">不重疊的 Lanes</text>
-            <text class="zone-label" x="24" y="384">harness · serve / close</text>
+            <text class="zone-label" x="20" y="24">主腦與呼叫方</text>
+            <text class="zone-label" x="20" y="212">不重疊的 Lanes</text>
+            <text class="zone-label" x="20" y="362">harness · serve / close</text>
 
-            <!-- top row -->
-            <rect class="box" x="60" y="56" width="180" height="88" rx="12" />
-            <text class="box-title" x="78" y="92">主腦</text>
-            <text class="box-sub" x="78" y="114">讀 skill / history</text>
+            <rect class="box" x="70" y="48" width="170" height="86" rx="10" />
+            <text class="box-title" x="88" y="84">主腦</text>
+            <text class="box-sub" x="88" y="106">讀 skill / history</text>
 
-            <rect class="box" x="320" y="56" width="200" height="88" rx="12" />
-            <text class="box-title" x="338" y="92">呼叫方</text>
-            <text class="box-sub" x="338" y="114">orchestrator</text>
+            <rect class="box" x="330" y="48" width="190" height="86" rx="10" />
+            <text class="box-title" x="348" y="84">呼叫方</text>
+            <text class="box-sub" x="348" y="106">orchestrator</text>
 
-            <rect class="box" x="620" y="56" width="200" height="88" rx="12" />
-            <text class="box-title" x="638" y="92">history.md</text>
-            <text class="box-sub" x="638" y="114">跨輪實測摘要</text>
+            <rect class="box" x="650" y="48" width="190" height="86" rx="10" />
+            <text class="box-title" x="668" y="84">history.md</text>
+            <text class="box-sub" x="668" y="106">跨輪實測摘要</text>
 
-            <!-- lanes -->
-            <rect class="box" x="60" y="248" width="860" height="84" rx="12" />
-            <text class="box-title" x="78" y="284">Lanes（本 Test 宣告的條數）</text>
-            <text class="box-sub" x="78" y="306">各改自己的 glob；不准開機；只交工作樹</text>
+            <rect class="box" x="70" y="230" width="840" height="78" rx="10" />
+            <text class="box-title" x="88" y="264">Lanes（本 Test 宣告條數）</text>
+            <text class="box-sub" x="88" y="286">各改自己的 glob · 不准開機 · 只交工作樹</text>
 
-            <!-- harness -->
-            <rect class="box" x="60" y="416" width="170" height="88" rx="12" />
-            <text class="box-title" x="78" y="452">submit</text>
-            <text class="box-sub" x="78" y="474">出 ticket</text>
+            <rect class="box" x="70" y="400" width="160" height="86" rx="10" />
+            <text class="box-title" x="88" y="436">submit</text>
+            <text class="box-sub" x="88" y="458">出 ticket</text>
 
-            <rect class="box" x="290" y="416" width="200" height="88" rx="12" />
-            <text class="box-title" x="308" y="452">serve 量測</text>
-            <text class="box-sub" x="308" y="474">incumbent ∥ candidate</text>
+            <rect class="box" x="300" y="400" width="190" height="86" rx="10" />
+            <text class="box-title" x="318" y="436">serve 量測</text>
+            <text class="box-sub" x="318" y="458">incumbent ∥ candidate</text>
 
-            <rect class="box" x="550" y="416" width="180" height="88" rx="12" />
-            <text class="box-title" x="568" y="452">close</text>
-            <text class="box-sub" x="568" y="474">疊 PASS → joint</text>
+            <rect class="box" x="560" y="400" width="170" height="86" rx="10" />
+            <text class="box-title" x="578" y="436">close</text>
+            <text class="box-sub" x="578" y="458">疊 PASS → joint</text>
 
-            <rect class="box" x="790" y="416" width="130" height="88" rx="12" />
-            <text class="box-title" x="808" y="452">結果</text>
-            <text class="box-sub" x="808" y="474">successor / 保留</text>
+            <rect class="box" x="800" y="400" width="130" height="86" rx="10" />
+            <text class="box-title" x="818" y="436">結果</text>
+            <text class="box-sub" x="818" y="458">successor / 保留</text>
 
-            <!-- edges stay in gutters -->
-            <path id="e01" class="edge agent" d="M240 100 H320" />
-            <path id="e02" class="edge agent" d="M520 100 H620" />
-            <path id="e03" class="edge caller" d="M420 144 V248" />
-            <path id="e04" class="edge caller" d="M480 248 V180 H420 V144" />
-            <path id="e05" class="edge caller" d="M360 144 V200 H145 V416" />
-            <path id="e06" class="edge measure" d="M230 460 H290" />
-            <path id="e07" class="edge measure" d="M490 460 H550" />
-            <path id="e08" class="edge close" d="M730 460 H790" />
-            <path id="e09" class="edge loop" d="M855 416 V540 H30 V100 H60" />
+            <!-- straight, gutter-aligned edges -->
+            <path id="e01" class="edge agent" d="M240 91 H330" />
+            <path id="e02" class="edge agent" d="M520 91 H650" />
+            <path id="e03" class="edge caller" d="M425 134 V230" />
+            <path id="e04" class="edge caller" d="M505 230 V168 H425 V134" />
+            <path id="e05" class="edge caller" d="M360 134 V190 H150 V400" />
+            <path id="e06" class="edge measure" d="M230 443 H300" />
+            <path id="e07" class="edge measure" d="M490 443 H560" />
+            <path id="e08" class="edge close" d="M730 443 H800" />
+            <path id="e09" class="edge loop" d="M865 486 V560 H36 V91 H70" />
 
-            <g class="badge" data-step="0" tabindex="0" transform="translate(280 100)"><circle r="14"/><text>01</text></g>
-            <g class="badge" data-step="1" tabindex="0" transform="translate(570 100)"><circle r="14"/><text>02</text></g>
-            <g class="badge" data-step="2" tabindex="0" transform="translate(420 196)"><circle r="14"/><text>03</text></g>
-            <g class="badge" data-step="3" tabindex="0" transform="translate(480 196)"><circle r="14"/><text>04</text></g>
-            <g class="badge" data-step="4" tabindex="0" transform="translate(145 300)"><circle r="14"/><text>05</text></g>
-            <g class="badge" data-step="5" tabindex="0" transform="translate(260 460)"><circle r="14"/><text>06</text></g>
-            <g class="badge" data-step="6" tabindex="0" transform="translate(520 460)"><circle r="14"/><text>07</text></g>
-            <g class="badge" data-step="7" tabindex="0" transform="translate(760 460)"><circle r="14"/><text>08</text></g>
-            <g class="badge" data-step="8" tabindex="0" transform="translate(30 300)"><circle r="14"/><text>09</text></g>
+            <g class="badge" data-step="0" tabindex="0" transform="translate(285 91)"><circle r="13"/><text>01</text></g>
+            <g class="badge" data-step="1" tabindex="0" transform="translate(585 91)"><circle r="13"/><text>02</text></g>
+            <g class="badge" data-step="2" tabindex="0" transform="translate(425 182)"><circle r="13"/><text>03</text></g>
+            <g class="badge" data-step="3" tabindex="0" transform="translate(505 182)"><circle r="13"/><text>04</text></g>
+            <g class="badge" data-step="4" tabindex="0" transform="translate(150 295)"><circle r="13"/><text>05</text></g>
+            <g class="badge" data-step="5" tabindex="0" transform="translate(265 443)"><circle r="13"/><text>06</text></g>
+            <g class="badge" data-step="6" tabindex="0" transform="translate(525 443)"><circle r="13"/><text>07</text></g>
+            <g class="badge" data-step="7" tabindex="0" transform="translate(765 443)"><circle r="13"/><text>08</text></g>
+            <g class="badge" data-step="8" tabindex="0" transform="translate(36 300)"><circle r="13"/><text>09</text></g>
           </svg>
         </div>
 
@@ -420,7 +444,7 @@
         to: "Lanes",
         purpose: "各改自己 glob 內一處",
         payload: ["direction", "globs", "hypothesis.txt"],
-        note: "條數由本 Test 宣告（例如 4 或 5）。Lane 不准開機，也不准改 measure。開 Round 時 harness 已在量 incumbent。",
+        note: "條數由本 Test 宣告。Lane 不准開機，也不准改 measure。開 Round 時 harness 已在量 incumbent。",
         edges: ["e03"]
       },
       {
@@ -431,7 +455,7 @@
         to: "呼叫方",
         purpose: "交回工作樹與假設",
         payload: ["改動樹", "/traces/hypothesis.txt"],
-        note: "沒改到原始碼會同一輪重派一次。hypothesis 必須寫在 /traces/，寫進 /work/traces/ 不進記錄。",
+        note: "沒改到原始碼會同一輪重派一次。hypothesis 必須寫在 /traces/。",
         edges: ["e04"]
       },
       {
@@ -453,7 +477,7 @@
         to: "serve",
         purpose: "同裝置比 incumbent 與 candidate",
         payload: ["ticket", "N samples", "median e2e", "凍結尺寸"],
-        note: "影像 gate：同一 process 上取 N 筆 e2e 中位數。N 與尺寸在 Round 1 前凍結（例：1024²×30 或 4096²×5）。開機成功後就在該 process 量，不再重開一輪「乾淨量測」。",
+        note: "影像 gate：同一 process 取 N 筆 e2e 中位數。N 與尺寸在 Round 1 前凍結。開機成功後就在該 process 量，不再重開。",
         edges: ["e06"]
       },
       {
@@ -464,7 +488,7 @@
         to: "close",
         purpose: "unsettled 改成 rejected，不擋 PASS",
         payload: ["PASS lanes", "FAIL/rejected"],
-        note: "一條起不來的 Lane 不能把整輪 PASS 一起擋掉；它已花掉的 incumbent 樣本仍算本輪成本。",
+        note: "一條起不來的 Lane 不能把整輪 PASS 一起擋掉。",
         edges: ["e07"]
       },
       {
@@ -475,7 +499,7 @@
         to: "結果",
         purpose: "依 Lane 順序疊 PASS，再量一次 joint",
         payload: ["composed tree", "joint median", "incumbent mean"],
-        note: "joint incumbent 用本輪已完成的 Lane baseline 平均，不再重量。joint candidate 嚴格變快才寫 successor；否則保留 incumbent。多條薄 PASS 仍可能 retain。",
+        note: "joint incumbent 用本輪已完成的 Lane baseline 平均。joint candidate 嚴格變快才寫 successor；否則保留。",
         edges: ["e08"]
       },
       {
@@ -486,7 +510,7 @@
         to: "主腦",
         purpose: "計入 1 Round，進入下一輪",
         payload: ["completed++", "history.md", "successor|incumbent"],
-        note: "晉升與保留都計入。滿宣告的 Round 預算才結束這個 Test；下一 Test 預設從約定乾淨樹開，除非點名某個 successor。",
+        note: "晉升與保留都計入。滿宣告的 Round 預算才結束這個 Test。",
         edges: ["e09"]
       }
     ];
