@@ -488,7 +488,7 @@
     <p class="lede">
       現行設計每輪要「一起開始、一起完」——快的 Lane 會空等最慢的那條。
       新設計把 incumbent 當成 GitHub 的 <code>main</code>（Trunk HEAD）：Lane 各自 fork → 改 → 量 →
-      <strong>rebase + merge</strong>；某條先做完就立刻接下一個任務，只在量測／合併時串行化，讓 Lane 盡量保持繁忙。
+      <strong>merge batch</strong>（多張 PASS ticket 疊加後只測一次）再更新 HEAD；Lane 做完就接下一個任務，避免逐票 re-measure 把 merge 口堵死。
     </p>
 
     <div class="shell">
@@ -520,7 +520,7 @@
             <text class="zone-label" x="56" y="232">LANES · 各自忙碌、完成即開下一單</text>
 
             <rect class="zone-fill-merge" x="880" y="210" width="440" height="470" rx="16"></rect>
-            <text class="zone-label" x="896" y="232">MERGE QUEUE · 串行 rebase／merge</text>
+            <text class="zone-label" x="896" y="232">MERGE BATCH · 多 ticket 疊加再測一次</text>
 
             <rect class="zone-fill-idle" x="40" y="710" width="1280" height="170" rx="16"></rect>
             <text class="zone-label" x="56" y="732">對照 · 為什麼現行會空閒</text>
@@ -574,18 +574,18 @@
 
             <!-- merge boxes -->
             <rect class="box" x="910" y="260" width="380" height="92" rx="10"></rect>
-            <text class="box-title" x="926" y="292">09 Rebase onto HEAD</text>
-            <text class="box-sub" x="926" y="314">像 PR：先追上最新 main</text>
+            <text class="box-title" x="926" y="292">09 Drain queue → batch</text>
+            <text class="box-sub" x="926" y="314">取數張 PASS ticket（不重疊優先）</text>
 
             <rect class="box" x="910" y="380" width="380" height="100" rx="10"></rect>
-            <text class="box-title" x="926" y="414">10 Re-measure（必要時）</text>
-            <text class="box-sub" x="926" y="436">rebase 後仍優於 HEAD 才合</text>
-            <text class="box-sub" x="926" y="458">衝突／變慢 → 丟棄，Lane 回 02</text>
+            <text class="box-title" x="926" y="414">10 Stack + 一次測</text>
+            <text class="box-sub" x="926" y="436">疊到 HEAD 上 · 只 boot／median 一次</text>
+            <text class="box-sub" x="926" y="458">衝突票踢出 batch，其餘繼續</text>
 
             <rect class="box" x="910" y="510" width="380" height="110" rx="10"></rect>
             <text class="box-title" x="926" y="544">11 Merge → new HEAD</text>
-            <text class="box-sub" x="926" y="566">原子更新 trunk</text>
-            <text class="box-sub" x="926" y="588">下一個 queue 項看到新 HEAD</text>
+            <text class="box-sub" x="926" y="566">整批通過才原子更新 trunk</text>
+            <text class="box-sub" x="926" y="588">失敗可縮小 batch／逐票回退</text>
 
             <!-- contrast -->
             <rect class="box" x="70" y="760" width="380" height="90" rx="10"></rect>
@@ -594,7 +594,7 @@
 
             <rect class="box" x="480" y="760" width="400" height="90" rx="10"></rect>
             <text class="box-title" x="496" y="794">新設計：完成即續跑</text>
-            <text class="box-sub" x="496" y="816">空閒只剩裝置租約／merge 排隊</text>
+            <text class="box-sub" x="496" y="816">空閒只剩租約；merge 用 batch 攤平</text>
 
             <rect class="box" x="910" y="760" width="380" height="90" rx="10"></rect>
             <text class="box-title" x="926" y="794">12 預算結束</text>
@@ -692,7 +692,7 @@
 
           <div class="compare-panel">
             <h2>時間軸② · Continuous（4 Lane）</h2>
-            <p class="sub">同樣 L1→L2→L3 陸續先完，但各自立刻領 <strong>新 task</strong>；L4 慢也不拖住別人。只有要合進 HEAD 時才短暫排隊。</p>
+            <p class="sub">同樣 L1→L2→L3 陸續先完，但各自立刻領 <strong>新 task</strong>；L4 慢也不拖住別人。PASS 票進 queue 後用 <strong>多票疊加一次測</strong> 更新 HEAD，避免逐票 re-measure 堵死。</p>
             <div class="gantt" aria-label="Continuous：三條先完各自開新 task">
               <div class="gantt-axis">
                 <div></div>
@@ -904,51 +904,51 @@
         purpose: "PASS 才排隊合併；否則立刻領下一單。",
         payload: ["verdict", "candidate tree", "base_sha"],
         do: ["PASS → enqueue", "RETAIN／fail → 立刻回 02"],
-        dont: ["等其他 Lane 一起 close", "把多個 PASS 硬疊成一次 joint 才罷休（可選優化另議）"],
+        dont: ["等其他 Lane 一起 close 才准排隊", "為了湊齊 batch 而讓 Lane 空等"],
         ok: ["Lane 狀態回到 idle／busy-next", "沒有屏障等待"],
-        note: "這是相對現行最大的行為差：沒有「全員到齊才 joint」。",
+        note: "Lane 口不等齊；合併口稍後用 batch 消化多張票。",
         edges: ["e06", "e07", "e08"]
       },
       {
         id: "09",
         stage: "merge",
-        title: "Rebase onto HEAD",
-        from: "Merge queue（單線）",
-        to: "候選樹",
-        purpose: "像 GitHub：合進 main 前先追上最新。",
-        payload: ["old base", "current HEAD", "rebase diff"],
-        do: ["串行處理 queue", "有衝突就標記失敗"],
-        dont: ["兩筆 merge 同時寫 HEAD", "跳過 rebase 直接覆蓋"],
-        ok: ["候選 parent == 當下 HEAD，或明確 conflict"],
-        note: "串行只發生在這裡，換來 Lane 其餘時間可重疊。",
+        title: "Drain queue → batch",
+        from: "Merge worker",
+        to: "一組 PASS ticket",
+        purpose: "不要逐票測：一次取出多張可疊的票，攤平 merge 口阻塞。",
+        payload: ["ticket ids", "globs", "base_sha each"],
+        do: ["優先選路徑不重疊的票", "可設 max_batch（例如 ≤ 當前 Lane 數）", "有檔案衝突的票先留在 queue"],
+        dont: ["為湊 batch 卡住還在編輯的 Lane", "無上限把整條 queue 一次塞爆"],
+        ok: ["batch ≥ 1 且票之間可疊／可 rebase 到同一 HEAD"],
+        note: "這是相對「逐張 rebase+re-measure」的吞吐解法。",
         edges: ["e07", "e09"]
       },
       {
         id: "10",
         stage: "merge",
-        title: "Re-measure after rebase",
+        title: "Stack + 一次測",
         from: "Merge worker",
-        to: "gate",
-        purpose: "追上 HEAD 後可能變慢或破壞；要再驗一次。",
-        payload: ["post-rebase median", "HEAD median"],
-        do: ["仍優於 HEAD 才允許 merge", "失敗 → 丟棄，來源 Lane 已可在跑下一單"],
-        dont: ["用 rebase 前的舊數字直接 promote", "re-measure 佔住所有 Lane 裝置"],
-        ok: ["通過或明確 discard 理由"],
-        note: "這是正確性代價：合併口要準，Lane 口才能狂奔。",
+        to: "gate（單次 boot／median）",
+        purpose: "把 batch 內改動疊在當下 HEAD 上，只付一次量測成本。",
+        payload: ["stacked tree", "one median", "HEAD median"],
+        do: ["疊加順序固定可重放", "整批 median < HEAD 才算通過", "失敗可二分／逐票縮小 batch 重試"],
+        dont: ["每張票各測一次再合（除非 batch=1 回退）", "用疊加前的舊數字直接 promote"],
+        ok: ["一次測量結果 + 明確通過／縮小理由"],
+        note: "量測裝置可固定一條 merge worker；其他 Lane 繼續改下一單。",
         edges: ["e09", "e10"]
       },
       {
         id: "11",
         stage: "merge",
         title: "Merge → new HEAD",
-        from: "Merge queue",
+        from: "Merge worker",
         to: "Trunk HEAD",
-        purpose: "原子更新；下一個 queue 項與新 fork 都看到新樹。",
-        payload: ["new HEAD sha", "parent", "gain"],
-        do: ["寫入 ledger／history", "喚醒等 HEAD 的 baseline 快取失效"],
-        dont: ["部分檔案合入", "合入後不更新 gate baseline"],
-        ok: ["HEAD 前進一格", "queue 取下一筆"],
-        note: "可選：同檔無衝突的小 diff 才允許 fast-forward；大改必 re-measure。",
+        purpose: "整批通過才原子更新；下一批與新 fork 都看到新樹。",
+        payload: ["new HEAD sha", "merged tickets", "gain"],
+        do: ["一次寫入 ledger／history（含 ticket 列表）", "失效 HEAD baseline 快取"],
+        dont: ["只合入 batch 的一部分卻標整批成功", "合入後不更新 gate baseline"],
+        ok: ["HEAD 前進一格", "queue 去掉已合票，留下被踢出的票"],
+        note: "失敗時：縮小 batch 再測，或單票回退；來源 Lane 早已在跑新 task。",
         edges: ["e10", "e11", "e12"]
       },
       {
