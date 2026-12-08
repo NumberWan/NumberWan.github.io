@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Continuous Lane · Trunk HEAD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e7ece8;
+      --ink: #14201a;
+      --muted: #52665a;
+      --line: #b7c4ba;
+      --card: #ffffff;
+      --trunk: #ffe6d4;
+      --lane: #dce9ff;
+      --merge: #d9f3e4;
+      --idle: #f1e4e4;
+      --agent: #c2410c;
+      --caller: #4338a8;
+      --measure: #0f766e;
+      --close: #b91c1c;
+      --loop: #475569;
+      --serif: "IBM Plex Serif", "Noto Serif CJK TC", Georgia, serif;
+      --sans: "IBM Plex Sans", "Noto Sans CJK TC", "PingFang TC", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background:
+        radial-gradient(1200px 560px at 0% -10%, #d7e8dc 0%, transparent 55%),
+        radial-gradient(900px 480px at 100% 0%, #e4ddd2 0%, transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+    .page {
+      width: min(1680px, calc(100% - 24px));
+      margin: 16px auto 40px;
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 10px;
+    }
+    .nav a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      background: #fff;
+    }
+    .nav a.here {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .eyebrow {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+      font-family: var(--mono);
+    }
+    h1 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(28px, 3vw, 40px);
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .lede {
+      max-width: 62rem;
+      color: var(--muted);
+      margin: 0 0 14px;
+      font-size: 15px;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: 14px;
+      align-items: stretch;
+      min-height: calc(100vh - 160px);
+    }
+    @media (max-width: 1100px) {
+      .shell { grid-template-columns: 1fr; min-height: 0; }
+      .side { position: static; }
+    }
+    .board, .side {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .board {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .side {
+      padding: 18px 18px 16px;
+      position: sticky;
+      top: 12px;
+      align-self: start;
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+    button:hover { border-color: #7f9586; }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    button.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .stage-label {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 13px;
+      font-family: var(--mono);
+    }
+    .canvas-wrap {
+      flex: 1 1 auto;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      min-height: 680px;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 1180px;
+    }
+    .zone-fill-trunk { fill: var(--trunk); }
+    .zone-fill-lane { fill: var(--lane); }
+    .zone-fill-merge { fill: var(--merge); }
+    .zone-fill-idle { fill: var(--idle); }
+    .zone-label {
+      fill: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      font-family: var(--mono);
+    }
+    .box {
+      fill: #fff;
+      stroke: #809687;
+      stroke-width: 1.4;
+    }
+    .box-title {
+      fill: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: var(--sans);
+    }
+    .box-sub {
+      fill: var(--muted);
+      font-size: 11.5px;
+      font-family: var(--sans);
+    }
+    .edge {
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.16;
+      transition: opacity 120ms ease;
+      marker-end: url(#arrow);
+    }
+    .edge.on { opacity: 1; }
+    .edge.agent { stroke: var(--agent); }
+    .edge.caller { stroke: var(--caller); }
+    .edge.measure { stroke: var(--measure); }
+    .edge.close { stroke: var(--close); }
+    .edge.loop {
+      stroke: var(--loop);
+      stroke-dasharray: 6 5;
+      marker-end: url(#arrow-loop);
+    }
+    .badge { cursor: pointer; }
+    .badge circle {
+      fill: #fff;
+      stroke: #64748b;
+      stroke-width: 1.6;
+    }
+    .badge text {
+      fill: var(--ink);
+      font-size: 12px;
+      font-family: var(--mono);
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .badge.on circle {
+      fill: var(--ink);
+      stroke: var(--ink);
+    }
+    .badge.on text { fill: #fff; }
+    .badge:focus { outline: none; }
+    .badge:focus circle {
+      stroke: var(--caller);
+      stroke-width: 2.6;
+    }
+    .step-id {
+      font-family: var(--mono);
+      font-size: 30px;
+      line-height: 1;
+      margin: 0 0 6px;
+      letter-spacing: 0.04em;
+    }
+    .step-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+    .kv { display: grid; gap: 12px; margin-bottom: 14px; }
+    .kv dt {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 2px;
+    }
+    .kv dd { margin: 0; font-size: 14px; }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      background: #f5f8f5;
+      font-family: var(--mono);
+    }
+    .detail {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .detail h3 {
+      margin: 0 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .detail ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .detail li { margin: 0 0 4px; }
+    .note {
+      border-top: 1px solid var(--line);
+      margin-top: 12px;
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .legend i {
+      display: inline-block;
+      width: 16px;
+      height: 2px;
+      margin-right: 6px;
+      vertical-align: middle;
+      background: currentColor;
+    }
+    .legend .agent { color: var(--agent); }
+    .legend .caller { color: var(--caller); }
+    .legend .measure { color: var(--measure); }
+    .legend .close { color: var(--close); }
+    .legend .loop { color: var(--loop); }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .timeline button {
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: left;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+    .timeline strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .timeline span {
+      color: var(--muted);
+      font-size: 11px;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+    .compare {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fbfdfb;
+    }
+    .compare h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .gantt {
+      display: grid;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .gantt-label { color: var(--muted); }
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 2px;
+      height: 18px;
+    }
+    .bars span {
+      border-radius: 3px;
+      background: #e6ece7;
+    }
+    .bars .work { background: #6b9fd4; }
+    .bars .wait { background: #e8b4b4; }
+    .bars .merge { background: #5fad8a; }
+    .bars .head { background: #e39a5d; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="nav">
+      <a href="./campaign-round-flow.html">現行：同步 Round 屏障</a>
+      <a class="here" href="./campaign-continuous-lane-flow.html">新設計：Continuous Lane</a>
+    </div>
+    <p class="eyebrow">Proposed architecture · not the live a7 runner</p>
+    <h1>Continuous Lane · Trunk HEAD</h1>
+    <p class="lede">
+      現行設計每輪要「一起開始、一起完」——快的 Lane 會空等最慢的那條。
+      新設計把 incumbent 當成 GitHub 的 <code>main</code>（Trunk HEAD）：Lane 各自 fork → 改 → 量 →
+      <strong>rebase + merge</strong>；某條先做完就立刻接下一個任務，只在量測／合併時串行化，讓 Lane 盡量保持繁忙。
+    </p>
+
+    <div class="shell">
+      <section class="board">
+        <div class="toolbar">
+          <button type="button" id="btn-prev">上一步</button>
+          <button type="button" id="btn-next">下一步</button>
+          <button type="button" id="btn-play">播放</button>
+          <button type="button" id="btn-all" class="active">全圖</button>
+          <span class="stage-label" id="stage-label">全圖</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 1360 920" role="img" aria-label="Continuous lane trunk architecture">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"></path>
+              </marker>
+              <marker id="arrow-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"></path>
+              </marker>
+            </defs>
+
+            <!-- zones -->
+            <rect class="zone-fill-trunk" x="40" y="36" width="1280" height="150" rx="16"></rect>
+            <text class="zone-label" x="56" y="58">TRUNK · shared HEAD（像 main）</text>
+
+            <rect class="zone-fill-lane" x="40" y="210" width="820" height="470" rx="16"></rect>
+            <text class="zone-label" x="56" y="232">LANES · 各自忙碌、完成即開下一單</text>
+
+            <rect class="zone-fill-merge" x="880" y="210" width="440" height="470" rx="16"></rect>
+            <text class="zone-label" x="896" y="232">MERGE QUEUE · 串行 rebase／merge</text>
+
+            <rect class="zone-fill-idle" x="40" y="710" width="1280" height="170" rx="16"></rect>
+            <text class="zone-label" x="56" y="732">對照 · 為什麼現行會空閒</text>
+
+            <!-- trunk boxes -->
+            <rect class="box" x="70" y="78" width="240" height="84" rx="10"></rect>
+            <text class="box-title" x="86" y="110">01 HEAD</text>
+            <text class="box-sub" x="86" y="132">當前最佳樹 · 可讀不可亂寫</text>
+
+            <rect class="box" x="350" y="78" width="260" height="84" rx="10"></rect>
+            <text class="box-title" x="366" y="110">02 Dispatcher</text>
+            <text class="box-sub" x="366" y="132">空閒 Lane → 派不重疊方向</text>
+
+            <rect class="box" x="650" y="78" width="280" height="84" rx="10"></rect>
+            <text class="box-title" x="666" y="110">03 Job ticket</text>
+            <text class="box-sub" x="666" y="132">base_sha · glob · hypothesis</text>
+
+            <rect class="box" x="970" y="78" width="310" height="84" rx="10"></rect>
+            <text class="box-title" x="986" y="110">04 Budget ledger</text>
+            <text class="box-sub" x="986" y="132">計的是 attempt／merge，不是屏障輪</text>
+
+            <!-- lane boxes -->
+            <rect class="box" x="70" y="260" width="220" height="92" rx="10"></rect>
+            <text class="box-title" x="86" y="292">05 Fork HEAD</text>
+            <text class="box-sub" x="86" y="314">checkout 當下 trunk</text>
+
+            <rect class="box" x="320" y="260" width="220" height="92" rx="10"></rect>
+            <text class="box-title" x="336" y="292">06 Edit only glob</text>
+            <text class="box-sub" x="336" y="314">一處熱點 · 不掃整樹</text>
+
+            <rect class="box" x="570" y="260" width="250" height="92" rx="10"></rect>
+            <text class="box-title" x="586" y="292">07 Serve + measure</text>
+            <text class="box-sub" x="586" y="314">對「量測當下 HEAD」比 median</text>
+
+            <rect class="box" x="70" y="390" width="750" height="110" rx="10"></rect>
+            <text class="box-title" x="86" y="424">08 Lane 結果</text>
+            <text class="box-sub" x="86" y="448">PASS → 進 merge queue · RETAIN／fail → 立刻回 02 領下一單</text>
+            <text class="box-sub" x="86" y="470">不等人 · 不組「全 Lane 同時 close」的屏障</text>
+
+            <rect class="box" x="70" y="540" width="220" height="100" rx="10"></rect>
+            <text class="box-title" x="86" y="574">L1 busy</text>
+            <text class="box-sub" x="86" y="596">attempt k → k+1</text>
+
+            <rect class="box" x="310" y="540" width="220" height="100" rx="10"></rect>
+            <text class="box-title" x="326" y="574">L2 busy</text>
+            <text class="box-sub" x="326" y="596">可與 L1 不同 attempt</text>
+
+            <rect class="box" x="550" y="540" width="270" height="100" rx="10"></rect>
+            <text class="box-title" x="566" y="574">L3…Ln busy</text>
+            <text class="box-sub" x="566" y="596">完成時間允許錯開</text>
+
+            <!-- merge boxes -->
+            <rect class="box" x="910" y="260" width="380" height="92" rx="10"></rect>
+            <text class="box-title" x="926" y="292">09 Rebase onto HEAD</text>
+            <text class="box-sub" x="926" y="314">像 PR：先追上最新 main</text>
+
+            <rect class="box" x="910" y="380" width="380" height="100" rx="10"></rect>
+            <text class="box-title" x="926" y="414">10 Re-measure（必要時）</text>
+            <text class="box-sub" x="926" y="436">rebase 後仍優於 HEAD 才合</text>
+            <text class="box-sub" x="926" y="458">衝突／變慢 → 丟棄，Lane 回 02</text>
+
+            <rect class="box" x="910" y="510" width="380" height="110" rx="10"></rect>
+            <text class="box-title" x="926" y="544">11 Merge → new HEAD</text>
+            <text class="box-sub" x="926" y="566">原子更新 trunk</text>
+            <text class="box-sub" x="926" y="588">下一個 queue 項看到新 HEAD</text>
+
+            <!-- contrast -->
+            <rect class="box" x="70" y="760" width="380" height="90" rx="10"></rect>
+            <text class="box-title" x="86" y="794">現行：Round 屏障</text>
+            <text class="box-sub" x="86" y="816">全員齊步 → 快的 Lane 空等</text>
+
+            <rect class="box" x="480" y="760" width="400" height="90" rx="10"></rect>
+            <text class="box-title" x="496" y="794">新設計：完成即續跑</text>
+            <text class="box-sub" x="496" y="816">空閒只剩裝置租約／merge 排隊</text>
+
+            <rect class="box" x="910" y="760" width="380" height="90" rx="10"></rect>
+            <text class="box-title" x="926" y="794">12 預算結束</text>
+            <text class="box-sub" x="926" y="816">attempt 或 merge 達標 → final</text>
+
+            <!-- edges -->
+            <path id="e01" class="edge caller" d="M310 120 H350"></path>
+            <path id="e02" class="edge caller" d="M610 120 H650"></path>
+            <path id="e03" class="edge agent" d="M780 162 V260"></path>
+            <path id="e04" class="edge agent" d="M290 306 H320"></path>
+            <path id="e05" class="edge agent" d="M540 306 H570"></path>
+            <path id="e06" class="edge measure" d="M695 352 V390"></path>
+            <path id="e07" class="edge close" d="M820 445 H910"></path>
+            <path id="e08" class="edge loop" d="M180 500 V540"></path>
+            <path id="e09" class="edge measure" d="M1100 352 V380"></path>
+            <path id="e10" class="edge close" d="M1100 480 V510"></path>
+            <path id="e11" class="edge loop" d="M910 565 H820 565 445"></path>
+            <path id="e12" class="edge loop" d="M190 78 V60 H1280 V825 H1290"></path>
+            <path id="e13" class="edge caller" d="M445 805 H480"></path>
+            <path id="e14" class="edge caller" d="M880 805 H910"></path>
+
+            <!-- badges -->
+            <g class="badge" tabindex="0" data-step="0" transform="translate(190 78)"><circle r="14"></circle><text>01</text></g>
+            <g class="badge" tabindex="0" data-step="1" transform="translate(480 78)"><circle r="14"></circle><text>02</text></g>
+            <g class="badge" tabindex="0" data-step="2" transform="translate(790 78)"><circle r="14"></circle><text>03</text></g>
+            <g class="badge" tabindex="0" data-step="3" transform="translate(1125 78)"><circle r="14"></circle><text>04</text></g>
+            <g class="badge" tabindex="0" data-step="4" transform="translate(180 260)"><circle r="14"></circle><text>05</text></g>
+            <g class="badge" tabindex="0" data-step="5" transform="translate(430 260)"><circle r="14"></circle><text>06</text></g>
+            <g class="badge" tabindex="0" data-step="6" transform="translate(695 260)"><circle r="14"></circle><text>07</text></g>
+            <g class="badge" tabindex="0" data-step="7" transform="translate(445 390)"><circle r="14"></circle><text>08</text></g>
+            <g class="badge" tabindex="0" data-step="8" transform="translate(1100 260)"><circle r="14"></circle><text>09</text></g>
+            <g class="badge" tabindex="0" data-step="9" transform="translate(1100 380)"><circle r="14"></circle><text>10</text></g>
+            <g class="badge" tabindex="0" data-step="10" transform="translate(1100 510)"><circle r="14"></circle><text>11</text></g>
+            <g class="badge" tabindex="0" data-step="11" transform="translate(1100 760)"><circle r="14"></circle><text>12</text></g>
+          </svg>
+        </div>
+
+        <div class="legend">
+          <span class="caller"><i></i>調度</span>
+          <span class="agent"><i></i>Lane 改檔</span>
+          <span class="measure"><i></i>量測</span>
+          <span class="close"><i></i>合併決策</span>
+          <span class="loop"><i></i>回圈／更新 HEAD</span>
+        </div>
+
+        <div class="timeline" id="timeline"></div>
+
+        <div class="compare">
+          <h2>時間軸對照（示意）</h2>
+          <div class="gantt">
+            <div class="gantt-row">
+              <div class="gantt-label">同步屏障</div>
+              <div class="bars" title="快 Lane 被拖成空等">
+                <span class="work"></span><span class="work"></span><span class="wait"></span><span class="wait"></span>
+                <span class="merge"></span><span class="work"></span><span class="work"></span><span class="wait"></span>
+                <span class="wait"></span><span class="merge"></span><span class="work"></span><span class="wait"></span>
+              </div>
+            </div>
+            <div class="gantt-row">
+              <div class="gantt-label">Continuous</div>
+              <div class="bars" title="完成即開下一單；只有 merge 串行">
+                <span class="work"></span><span class="work"></span><span class="merge"></span><span class="work"></span>
+                <span class="work"></span><span class="merge"></span><span class="work"></span><span class="work"></span>
+                <span class="merge"></span><span class="work"></span><span class="work"></span><span class="head"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div id="step-id" class="step-id">01</div>
+        <div id="step-title" class="step-title">HEAD</div>
+        <dl class="kv">
+          <div>
+            <dt>誰發起</dt>
+            <dd id="step-from">—</dd>
+          </div>
+          <div>
+            <dt>誰接收</dt>
+            <dd id="step-to">—</dd>
+          </div>
+          <div>
+            <dt>目的</dt>
+            <dd id="step-purpose">—</dd>
+          </div>
+          <div>
+            <dt>承載</dt>
+            <dd><div class="chip-row" id="step-payload"></div></dd>
+          </div>
+        </dl>
+        <div class="detail">
+          <div>
+            <h3>要做</h3>
+            <ul id="step-do"></ul>
+          </div>
+          <div>
+            <h3>不准</h3>
+            <ul id="step-dont"></ul>
+          </div>
+          <div>
+            <h3>完成長相</h3>
+            <ul id="step-ok"></ul>
+          </div>
+        </div>
+        <p class="note" id="step-note"></p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const steps = [
+      {
+        id: "01",
+        stage: "trunk",
+        title: "HEAD = 當前最佳樹",
+        from: "上一筆成功 merge／Test 起點",
+        to: "所有 Lane（唯讀 fork 來源）",
+        purpose: "像 GitHub main：唯一可 promote 的真相來源。",
+        payload: ["tree sha", "gate digest", "latency baseline"],
+        do: ["只允許 merge queue 原子更新 HEAD", "量測對照永遠指向「當下 HEAD」"],
+        dont: ["Lane 直接改 HEAD 工作樹", "用過期 incumbent 當 close 基準卻不 rebase"],
+        ok: ["任一時刻只有一個 HEAD pointer", "歷史可追溯每次 merge 的 parent sha"],
+        note: "這取代「每輪固定 incumbent 拷貝、全員齊步」。",
+        edges: ["e01", "e12"]
+      },
+      {
+        id: "02",
+        stage: "dispatch",
+        title: "Dispatcher 餵飽空閒 Lane",
+        from: "調度器／主腦",
+        to: "剛完成或剛啟動的 Lane",
+        purpose: "誰先空誰先領下一單，不等人家齊步。",
+        payload: ["free lane id", "disjoint glob", "direction"],
+        do: ["只派給 idle／剛 retain 的 Lane", "glob 互不重疊，降低 rebase 衝突"],
+        dont: ["等全部 Lane 結束才派下一輪", "兩條 Lane 搶同一檔"],
+        ok: ["有空閒 Lane 就有 ticket", "忙碌 Lane 不被強制同步"],
+        note: "空閒時間應只剩：等 NPU 租約、或等 merge queue。",
+        edges: ["e01", "e02"]
+      },
+      {
+        id: "03",
+        stage: "dispatch",
+        title: "Job ticket（類 PR 開立）",
+        from: "Dispatcher",
+        to: "單一 Lane",
+        purpose: "鎖定這次 attempt 從哪個 HEAD 長出、改哪裡。",
+        payload: ["base_sha", "glob", "hypothesis", "attempt id"],
+        do: ["記錄 fork 當下的 HEAD sha", "一單一路徑瓶頸"],
+        dont: ["一單改多個無關目錄", "ticket 不寫 base_sha"],
+        ok: ["ticket 可重放", "後續 rebase 知道 parent"],
+        note: "預算改數 attempt／成功 merge，不再數「屏障 Round」。",
+        edges: ["e02", "e03"]
+      },
+      {
+        id: "04",
+        stage: "budget",
+        title: "Budget ledger",
+        from: "調度器",
+        to: "Test 結束條件",
+        purpose: "固定預算仍在，但單位換成可並行累積的 attempt。",
+        payload: ["max attempts", "max merges", "wall clock"],
+        do: ["retain／fail 也計 attempt", "成功 merge 另計"],
+        dont: ["用「全員齊完」當一輪才 +1", "失敗就不計、無限補跑"],
+        ok: ["達標 → 進 final／停派新單"],
+        note: "可與現行 Test 預算對齊：例如 4 lane × 10 round ≈ 40 attempt。",
+        edges: ["e12", "e14"]
+      },
+      {
+        id: "05",
+        stage: "lane",
+        title: "Fork HEAD",
+        from: "Lane worker",
+        to: "私有 worktree",
+        purpose: "從當下 trunk 開工作副本，不阻塞其他 Lane。",
+        payload: ["worktree", "base_sha"],
+        do: ["複製／checkout HEAD", "掛上本 Lane 裝置租約再量測"],
+        dont: ["共用可寫 worktree", "改到其他 Lane 的目錄"],
+        ok: ["worktree 的 parent == ticket.base_sha"],
+        note: "量測前若 HEAD 已前進，仍可先改完，之後用 rebase 追上。",
+        edges: ["e03", "e04"]
+      },
+      {
+        id: "06",
+        stage: "lane",
+        title: "Edit only glob",
+        from: "編輯 agent",
+        to: "worktree",
+        purpose: "跟現行一樣：一處可達熱點。",
+        payload: ["diff", "hypothesis.txt"],
+        do: ["只改 glob 內、NPU 生圖路徑會跑到的函式"],
+        dont: ["CUDA/CPU／死代碼交差", "為交差改 init-once"],
+        ok: ["有實質 diff 或明確無路可改"],
+        note: "編輯規則可直接沿用現行 skill，不必重寫。",
+        edges: ["e04", "e05"]
+      },
+      {
+        id: "07",
+        stage: "lane",
+        title: "Serve + measure",
+        from: "Caller／harness",
+        to: "本 Lane 裝置",
+        purpose: "對當下 HEAD 的 baseline 比 e2e median（凍結 gate）。",
+        payload: ["gate digest", "median", "samples"],
+        do: ["用凍結 workload／digest", "baseline 取自當下 HEAD 同裝置"],
+        dont: ["拿 fork 當下的舊 baseline 卻不重測 HEAD", "無圖還當 PASS"],
+        ok: ["有 latency + soft quality", "裝置用完即釋放"],
+        note: "此步可與其他 Lane 並行（不同 NPU）。",
+        edges: ["e05", "e06"]
+      },
+      {
+        id: "08",
+        stage: "lane",
+        title: "Lane 結果：不等齊",
+        from: "本 Lane",
+        to: "merge queue 或 Dispatcher",
+        purpose: "PASS 才排隊合併；否則立刻領下一單。",
+        payload: ["verdict", "candidate tree", "base_sha"],
+        do: ["PASS → enqueue", "RETAIN／fail → 立刻回 02"],
+        dont: ["等其他 Lane 一起 close", "把多個 PASS 硬疊成一次 joint 才罷休（可選優化另議）"],
+        ok: ["Lane 狀態回到 idle／busy-next", "沒有屏障等待"],
+        note: "這是相對現行最大的行為差：沒有「全員到齊才 joint」。",
+        edges: ["e06", "e07", "e08"]
+      },
+      {
+        id: "09",
+        stage: "merge",
+        title: "Rebase onto HEAD",
+        from: "Merge queue（單線）",
+        to: "候選樹",
+        purpose: "像 GitHub：合進 main 前先追上最新。",
+        payload: ["old base", "current HEAD", "rebase diff"],
+        do: ["串行處理 queue", "有衝突就標記失敗"],
+        dont: ["兩筆 merge 同時寫 HEAD", "跳過 rebase 直接覆蓋"],
+        ok: ["候選 parent == 當下 HEAD，或明確 conflict"],
+        note: "串行只發生在這裡，換來 Lane 其餘時間可重疊。",
+        edges: ["e07", "e09"]
+      },
+      {
+        id: "10",
+        stage: "merge",
+        title: "Re-measure after rebase",
+        from: "Merge worker",
+        to: "gate",
+        purpose: "追上 HEAD 後可能變慢或破壞；要再驗一次。",
+        payload: ["post-rebase median", "HEAD median"],
+        do: ["仍優於 HEAD 才允許 merge", "失敗 → 丟棄，來源 Lane 已可在跑下一單"],
+        dont: ["用 rebase 前的舊數字直接 promote", "re-measure 佔住所有 Lane 裝置"],
+        ok: ["通過或明確 discard 理由"],
+        note: "這是正確性代價：合併口要準，Lane 口才能狂奔。",
+        edges: ["e09", "e10"]
+      },
+      {
+        id: "11",
+        stage: "merge",
+        title: "Merge → new HEAD",
+        from: "Merge queue",
+        to: "Trunk HEAD",
+        purpose: "原子更新；下一個 queue 項與新 fork 都看到新樹。",
+        payload: ["new HEAD sha", "parent", "gain"],
+        do: ["寫入 ledger／history", "喚醒等 HEAD 的 baseline 快取失效"],
+        dont: ["部分檔案合入", "合入後不更新 gate baseline"],
+        ok: ["HEAD 前進一格", "queue 取下一筆"],
+        note: "可選：同檔無衝突的小 diff 才允許 fast-forward；大改必 re-measure。",
+        edges: ["e10", "e11", "e12"]
+      },
+      {
+        id: "12",
+        stage: "final",
+        title: "預算結束 → final",
+        from: "Budget ledger",
+        to: "交付／停派",
+        purpose: "attempt／merge／牆鐘達標後停，可選獨立 final 重測 HEAD。",
+        payload: ["campaign-progress", "final latency", "gate digest"],
+        do: ["停派新 ticket", "可選 cold final 對 HEAD"],
+        dont: ["為了「再齊一輪屏障」而空轉"],
+        ok: ["HEAD 凍結為交付候選", "進度檔可對照"],
+        note: "與現行 Test 結束對齊，只是過程不再齊步。",
+        edges: ["e14", "e12"]
+      }
+    ];
+
+    const badges = [...document.querySelectorAll(".badge")];
+    const edges = Object.fromEntries([...document.querySelectorAll(".edge")].map((el) => [el.id, el]));
+    const payloadEl = document.getElementById("step-payload");
+    const doEl = document.getElementById("step-do");
+    const dontEl = document.getElementById("step-dont");
+    const okEl = document.getElementById("step-ok");
+    const timeline = document.getElementById("timeline");
+    let index = 0;
+    let showAll = true;
+    let timer = null;
+
+    const phases = [
+      { label: "Trunk", hint: "01–04", start: 0 },
+      { label: "Lane", hint: "05–08", start: 4 },
+      { label: "Merge", hint: "09–11", start: 8 },
+      { label: "Final", hint: "12", start: 11 },
+      { label: "對照", hint: "空閒↓", start: 7 }
+    ];
+
+    phases.forEach((phase) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.innerHTML = `<strong>${phase.label}</strong><span>${phase.hint}</span>`;
+      btn.addEventListener("click", () => select(phase.start, false));
+      timeline.appendChild(btn);
+    });
+
+    function fillList(el, items) {
+      el.innerHTML = "";
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        el.appendChild(li);
+      });
+    }
+
+    function render(step, all) {
+      document.getElementById("step-id").textContent = step.id;
+      document.getElementById("step-title").textContent = step.title;
+      document.getElementById("step-from").textContent = step.from;
+      document.getElementById("step-to").textContent = step.to;
+      document.getElementById("step-purpose").textContent = step.purpose;
+      document.getElementById("step-note").textContent = step.note;
+      payloadEl.innerHTML = "";
+      step.payload.forEach((item) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = item;
+        payloadEl.appendChild(chip);
+      });
+      fillList(doEl, step.do);
+      fillList(dontEl, step.dont);
+      fillList(okEl, step.ok);
+
+      Object.values(edges).forEach((edge) => {
+        edge.classList.toggle("on", all || step.edges.includes(edge.id));
+      });
+      badges.forEach((badge, i) => {
+        badge.classList.toggle("on", !all && i === index);
+      });
+      document.getElementById("stage-label").textContent = all ? "全圖" : `${step.id} · ${step.stage}`;
+      document.getElementById("btn-all").classList.toggle("active", all);
+      [...timeline.children].forEach((btn, i) => {
+        const active =
+          !all &&
+          ((index <= 3 && i === 0) ||
+            (index >= 4 && index <= 7 && i === 1) ||
+            (index >= 8 && index <= 10 && i === 2) ||
+            (index === 11 && i === 3) ||
+            (index === 7 && i === 4));
+        btn.classList.toggle("active", active);
+      });
+      document.getElementById("btn-prev").disabled = all ? true : index === 0;
+    }
+
+    function select(i, all) {
+      index = Math.max(0, Math.min(steps.length - 1, i));
+      showAll = !!all;
+      if (showAll) stopPlay();
+      render(steps[index], showAll);
+    }
+
+    function stopPlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      document.getElementById("btn-play").textContent = "播放";
+    }
+
+    function startPlay() {
+      showAll = false;
+      render(steps[index], false);
+      document.getElementById("btn-play").textContent = "暫停";
+      timer = setInterval(() => {
+        if (index >= steps.length - 1) {
+          stopPlay();
+          return;
+        }
+        select(index + 1, false);
+      }, 2200);
+    }
+
+    badges.forEach((badge, i) => {
+      const activate = () => select(i, false);
+      badge.addEventListener("click", activate);
+      badge.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          activate();
+        }
+      });
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => select(index - 1, false));
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (showAll) select(0, false);
+      else if (index < steps.length - 1) select(index + 1, false);
+      else select(0, false);
+    });
+    document.getElementById("btn-all").addEventListener("click", () => select(index, true));
+    document.getElementById("btn-play").addEventListener("click", () => {
+      if (timer) stopPlay();
+      else startPlay();
+    });
+
+    select(0, true);
+  </script>
+</body>
+</html>
