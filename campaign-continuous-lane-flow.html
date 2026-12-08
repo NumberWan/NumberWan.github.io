@@ -453,6 +453,25 @@
       background: #3f9a72;
       flex: 1;
     }
+    .seg.enqueue {
+      background: #d4a574;
+      color: #3f2e1a;
+      flex: 0.7;
+      min-width: 28px;
+      font-size: 9px;
+    }
+    .seg.batch-run {
+      background: #3f9a72;
+      flex: 4;
+      font-size: 10px;
+    }
+    .seg.spacer {
+      background: transparent;
+      flex: 1;
+    }
+    .gantt-row.merge-worker .gantt-label {
+      color: #1f6b4a;
+    }
     .gantt-key {
       display: flex;
       flex-wrap: wrap;
@@ -475,6 +494,7 @@
     .gantt-key .idle i { background: #e8b4b4; }
     .gantt-key .joint i { background: #5fad8a; }
     .gantt-key .queue i { background: #c4b5a0; }
+    .gantt-key .enq i { background: #d4a574; }
   </style>
 </head>
 <body>
@@ -692,65 +712,83 @@
 
           <div class="compare-panel">
             <h2>時間軸② · Continuous（4 Lane）</h2>
-            <p class="sub">同樣 L1→L2→L3 陸續先完，但各自立刻領 <strong>新 task</strong>；L4 慢也不拖住別人。PASS 票進 queue 後用 <strong>多票疊加一次測</strong> 更新 HEAD，避免逐票 re-measure 堵死。</p>
-            <div class="gantt" aria-label="Continuous：三條先完各自開新 task">
+            <p class="sub">Task 編號全域唯一（L1: 1→5→9，L2: 2→6→10…）。Lane 做完自己的票就開下一張；PASS 票同時進 merge queue，由 batch 工人疊加一次測——<strong>不必等 Lane 停下來才 merge</strong>。</p>
+            <div class="gantt" aria-label="Continuous：全域 task 編號，完成即進 merge 並開下一單">
               <div class="gantt-axis">
                 <div></div>
-                <div class="marks" style="grid-template-columns: 5fr 5fr 4fr 2fr;">
-                  <span>各自 task#1</span>
-                  <span>先完的開 task#2</span>
-                  <span>繼續 task#2／#3</span>
-                  <span>merge</span>
+                <div class="marks" style="grid-template-columns: 4fr 1fr 4fr 1fr 4fr 2fr;">
+                  <span>首波 task</span>
+                  <span>入隊</span>
+                  <span>下一單</span>
+                  <span>入隊</span>
+                  <span>再下一單</span>
+                  <span>batch</span>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L1</div>
                 <div class="track">
-                  <div class="seg t1 short">task#1</div>
-                  <div class="seg t2">立刻 task#2</div>
-                  <div class="seg t2b">task#3</div>
-                  <div class="seg queue">Q</div>
-                  <div class="seg merge">M</div>
+                  <div class="seg t1 short">#1</div>
+                  <div class="seg enqueue" title="#1 PASS → merge queue">→Q</div>
+                  <div class="seg t2">#5</div>
+                  <div class="seg enqueue" title="#5 PASS → merge queue">→Q</div>
+                  <div class="seg t2b">#9</div>
+                  <div class="seg merge">batch</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L2</div>
                 <div class="track">
-                  <div class="seg t1 mid">task#1</div>
-                  <div class="seg t2">立刻 task#2</div>
-                  <div class="seg t2b" style="flex:3">task#3</div>
-                  <div class="seg queue">Q</div>
-                  <div class="seg merge">M</div>
+                  <div class="seg t1 mid">#2</div>
+                  <div class="seg enqueue" title="#2 PASS → merge queue">→Q</div>
+                  <div class="seg t2">#6</div>
+                  <div class="seg enqueue" title="#6 PASS → merge queue">→Q</div>
+                  <div class="seg t2b" style="flex:3">#10</div>
+                  <div class="seg merge">batch</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L3</div>
                 <div class="track">
-                  <div class="seg t1" style="flex:5">task#1</div>
-                  <div class="seg t2">立刻 task#2</div>
-                  <div class="seg queue">Q</div>
-                  <div class="seg merge">M</div>
+                  <div class="seg t1" style="flex:5">#3</div>
+                  <div class="seg enqueue" title="#3 PASS → merge queue">→Q</div>
+                  <div class="seg t2">#7</div>
+                  <div class="seg enqueue" title="#7 PASS → merge queue">→Q</div>
+                  <div class="seg t2b" style="flex:2">#11</div>
+                  <div class="seg merge">batch</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L4</div>
                 <div class="track">
-                  <div class="seg t1 long">task#1（仍最慢）</div>
-                  <div class="seg t2" style="flex:3">才開 task#2</div>
-                  <div class="seg queue">Q</div>
-                  <div class="seg merge">M</div>
+                  <div class="seg t1 long">#4（最慢）</div>
+                  <div class="seg enqueue" title="#4 PASS → merge queue">→Q</div>
+                  <div class="seg t2" style="flex:3">#8</div>
+                  <div class="seg enqueue">→Q</div>
+                  <div class="seg t2b" style="flex:2">#12</div>
+                  <div class="seg merge">batch</div>
+                </div>
+              </div>
+              <div class="gantt-row merge-worker">
+                <div class="gantt-label">Merge</div>
+                <div class="track">
+                  <div class="seg spacer" style="flex:3"></div>
+                  <div class="seg batch-run" style="flex:4">batch{#1,#2,#3} 一次測→HEAD</div>
+                  <div class="seg spacer" style="flex:2"></div>
+                  <div class="seg batch-run" style="flex:4">batch{#5,#6,#7…} 一次測→HEAD</div>
+                  <div class="seg spacer" style="flex:1"></div>
                 </div>
               </div>
             </div>
-            <p class="callout good">重點：L1／L2／L3 做完就開新 task，圖上幾乎沒有粉紅 idle；L4 未完也不阻擋其他 Lane 繁忙。</p>
+            <p class="callout good">例：L1 的 <strong>#1 做完就 →Q 進 merge</strong>，Lane 立刻開 <strong>#5</strong>；Merge 工人稍後把已入隊的 #1+#2+#3 疊加測一次。編號不重複，也不用等 L4 的 #4。</p>
           </div>
 
           <div class="gantt-key">
-            <span class="t1"><i></i>task#1</span>
-            <span class="t2"><i></i>新 task（#2／#3）</span>
-            <span class="idle"><i></i>屏障空等（等最慢 Lane）</span>
-            <span class="queue"><i></i>等 merge 口</span>
-            <span class="joint"><i></i>joint／rebase+merge</span>
+            <span class="t1"><i></i>Lane 做 task（全域唯一編號）</span>
+            <span class="enq"><i></i>PASS → merge queue（→Q）</span>
+            <span class="t2"><i></i>立刻開下一張 task</span>
+            <span class="idle"><i></i>屏障空等（僅同步圖）</span>
+            <span class="joint"><i></i>merge batch 一次測</span>
           </div>
         </div>
       </section>
