@@ -396,6 +396,19 @@
       color: var(--muted);
       font-size: 10px;
     }
+    .gantt-sync .sync-marks {
+      /* work+idle=10 · joint=2，與每條 sync-track 總 flex 一致 */
+      grid-template-columns: 10fr 2fr;
+    }
+    .gantt-sync .sync-marks .phase-work {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .gantt-sync .sync-marks .phase-work b {
+      font-weight: 500;
+      text-align: center;
+    }
     .gantt-axis .marks span {
       text-align: center;
       border-bottom: 1px dashed #c5d0c8;
@@ -666,44 +679,43 @@
           <div class="compare-panel">
             <h2>時間軸① · 同步屏障（4 Lane）</h2>
             <p class="sub">同一輪一起開始。L1→L2→L3 陸續做完後只能 <strong>idle</strong>，全員要等最慢的 L4，才一起 joint／開下一輪。</p>
-            <div class="gantt" aria-label="同步屏障：三條先完變 idle，等最後一條">
+            <div class="gantt gantt-sync" aria-label="同步屏障：三條先完變 idle，等最後一條">
               <div class="gantt-axis">
                 <div></div>
-                <div class="marks">
-                  <span>task #1（同輪）</span>
-                  <span>L1–L3 idle · 等 L4</span>
+                <div class="marks sync-marks">
+                  <span class="phase-work"><b>task #1（同輪）</b><b>L1–L3 idle · 等 L4</b></span>
                   <span>joint</span>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L1</div>
-                <div class="track">
-                  <div class="seg t1 short">task#1 完</div>
-                  <div class="seg idle long">idle 等 L4</div>
-                  <div class="seg joint">joint</div>
+                <div class="track sync-track">
+                  <div class="seg t1" style="flex:3">task#1 完</div>
+                  <div class="seg idle" style="flex:7">idle 等 L4</div>
+                  <div class="seg joint" style="flex:2">joint</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L2</div>
-                <div class="track">
-                  <div class="seg t1 mid">task#1 完</div>
-                  <div class="seg idle mid">idle 等 L4</div>
-                  <div class="seg joint">joint</div>
+                <div class="track sync-track">
+                  <div class="seg t1" style="flex:5">task#1 完</div>
+                  <div class="seg idle" style="flex:5">idle 等 L4</div>
+                  <div class="seg joint" style="flex:2">joint</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L3</div>
-                <div class="track">
-                  <div class="seg t1" style="flex:5">task#1 完</div>
-                  <div class="seg idle short">idle 等 L4</div>
-                  <div class="seg joint">joint</div>
+                <div class="track sync-track">
+                  <div class="seg t1" style="flex:7">task#1 完</div>
+                  <div class="seg idle" style="flex:3">idle 等 L4</div>
+                  <div class="seg joint" style="flex:2">joint</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L4</div>
-                <div class="track">
-                  <div class="seg t1 long">task#1 還在做（最慢）</div>
-                  <div class="seg joint">joint</div>
+                <div class="track sync-track">
+                  <div class="seg t1" style="flex:10">task#1 還在做（最慢）</div>
+                  <div class="seg joint" style="flex:2">joint</div>
                 </div>
               </div>
             </div>
