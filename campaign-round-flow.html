@@ -303,7 +303,7 @@
         </div>
 
         <div class="canvas-wrap">
-          <svg viewBox="0 0 980 640" role="img" aria-label="Test Round Lane 交接圖">
+          <svg viewBox="0 0 980 720" role="img" aria-label="Test Round Lane 交接圖">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0 0 L10 5 L0 10 z" fill="#475569" />
@@ -313,66 +313,86 @@
               </marker>
             </defs>
 
-            <rect class="zone-fill-host" x="0" y="0" width="980" height="190" />
-            <rect class="zone-fill-lane" x="0" y="190" width="980" height="150" />
-            <rect class="zone-fill-harness" x="0" y="340" width="980" height="300" />
+            <rect class="zone-fill-host" x="0" y="0" width="980" height="180" />
+            <rect class="zone-fill-lane" x="0" y="180" width="980" height="230" />
+            <rect class="zone-fill-harness" x="0" y="410" width="980" height="310" />
 
             <text class="zone-label" x="20" y="24">主腦與呼叫方</text>
-            <text class="zone-label" x="20" y="212">不重疊的 Lanes</text>
-            <text class="zone-label" x="20" y="362">harness · serve / close</text>
+            <text class="zone-label" x="20" y="202">並行 Lanes（條數由 Test 宣告）</text>
+            <text class="zone-label" x="20" y="432">harness · serve / close</text>
 
-            <rect class="box" x="70" y="48" width="170" height="86" rx="10" />
-            <text class="box-title" x="88" y="84">主腦</text>
-            <text class="box-sub" x="88" y="106">讀 skill / history</text>
+            <rect class="box" x="70" y="42" width="170" height="86" rx="10" />
+            <text class="box-title" x="88" y="78">主腦</text>
+            <text class="box-sub" x="88" y="100">讀 skill / history</text>
 
-            <rect class="box" x="330" y="48" width="190" height="86" rx="10" />
-            <text class="box-title" x="348" y="84">呼叫方</text>
-            <text class="box-sub" x="348" y="106">orchestrator</text>
+            <rect class="box" x="330" y="42" width="190" height="86" rx="10" />
+            <text class="box-title" x="348" y="78">呼叫方</text>
+            <text class="box-sub" x="348" y="100">orchestrator</text>
 
-            <rect class="box" x="650" y="48" width="190" height="86" rx="10" />
-            <text class="box-title" x="668" y="84">history.md</text>
-            <text class="box-sub" x="668" y="106">跨輪實測摘要</text>
+            <rect class="box" x="650" y="42" width="190" height="86" rx="10" />
+            <text class="box-title" x="668" y="78">history.md</text>
+            <text class="box-sub" x="668" y="100">跨輪實測摘要</text>
 
-            <rect class="box" x="70" y="230" width="840" height="78" rx="10" />
-            <text class="box-title" x="88" y="264">Lanes（本 Test 宣告條數）</text>
-            <text class="box-sub" x="88" y="286">各改自己的 glob · 不准開機 · 只交工作樹</text>
+            <!-- parallel lane cards -->
+            <rect class="box" x="70" y="220" width="190" height="92" rx="10" />
+            <text class="box-title" x="88" y="250">L1</text>
+            <text class="box-sub" x="88" y="270">自己的 glob</text>
+            <text class="box-sub" x="88" y="288">改 1 處熱路徑</text>
 
-            <rect class="box" x="70" y="400" width="160" height="86" rx="10" />
-            <text class="box-title" x="88" y="436">submit</text>
-            <text class="box-sub" x="88" y="458">出 ticket</text>
+            <rect class="box" x="286" y="220" width="190" height="92" rx="10" />
+            <text class="box-title" x="304" y="250">L2</text>
+            <text class="box-sub" x="304" y="270">自己的 glob</text>
+            <text class="box-sub" x="304" y="288">與 L1 不重疊</text>
 
-            <rect class="box" x="300" y="400" width="190" height="86" rx="10" />
-            <text class="box-title" x="318" y="436">serve 量測</text>
-            <text class="box-sub" x="318" y="458">incumbent ∥ candidate</text>
+            <rect class="box" x="502" y="220" width="190" height="92" rx="10" />
+            <text class="box-title" x="520" y="250">L3 …</text>
+            <text class="box-sub" x="520" y="270">依宣告繼續排</text>
+            <text class="box-sub" x="520" y="288">例：4 或 5 條</text>
 
-            <rect class="box" x="560" y="400" width="170" height="86" rx="10" />
-            <text class="box-title" x="578" y="436">close</text>
-            <text class="box-sub" x="578" y="458">疊 PASS → joint</text>
+            <rect class="box" x="718" y="220" width="192" height="92" rx="10" />
+            <text class="box-title" x="736" y="250">Ln</text>
+            <text class="box-sub" x="736" y="270">同輪並行</text>
+            <text class="box-sub" x="736" y="288">各自裝置量測</text>
 
-            <rect class="box" x="800" y="400" width="130" height="86" rx="10" />
-            <text class="box-title" x="818" y="436">結果</text>
-            <text class="box-sub" x="818" y="458">successor / 保留</text>
+            <rect class="box" x="70" y="328" width="840" height="58" rx="10" />
+            <text class="box-sub" x="88" y="352">每條只准：改 glob 內檔、寫 /traces/hypothesis.txt、交回工作樹</text>
+            <text class="box-sub" x="88" y="370">每條不准：開機、改 measure、動 glob 外、改 boot-breaking key、離服務路徑亂改</text>
 
-            <!-- straight, gutter-aligned edges -->
-            <path id="e01" class="edge agent" d="M240 91 H330" />
-            <path id="e02" class="edge agent" d="M520 91 H650" />
-            <path id="e03" class="edge caller" d="M425 134 V230" />
-            <path id="e04" class="edge caller" d="M505 230 V168 H425 V134" />
-            <path id="e05" class="edge caller" d="M360 134 V190 H150 V400" />
-            <path id="e06" class="edge measure" d="M230 443 H300" />
-            <path id="e07" class="edge measure" d="M490 443 H560" />
-            <path id="e08" class="edge close" d="M730 443 H800" />
-            <path id="e09" class="edge loop" d="M865 486 V560 H36 V91 H70" />
+            <rect class="box" x="70" y="470" width="160" height="86" rx="10" />
+            <text class="box-title" x="88" y="506">submit</text>
+            <text class="box-sub" x="88" y="528">出 ticket</text>
 
-            <g class="badge" data-step="0" tabindex="0" transform="translate(285 91)"><circle r="13"/><text>01</text></g>
-            <g class="badge" data-step="1" tabindex="0" transform="translate(585 91)"><circle r="13"/><text>02</text></g>
-            <g class="badge" data-step="2" tabindex="0" transform="translate(425 182)"><circle r="13"/><text>03</text></g>
-            <g class="badge" data-step="3" tabindex="0" transform="translate(505 182)"><circle r="13"/><text>04</text></g>
-            <g class="badge" data-step="4" tabindex="0" transform="translate(150 295)"><circle r="13"/><text>05</text></g>
-            <g class="badge" data-step="5" tabindex="0" transform="translate(265 443)"><circle r="13"/><text>06</text></g>
-            <g class="badge" data-step="6" tabindex="0" transform="translate(525 443)"><circle r="13"/><text>07</text></g>
-            <g class="badge" data-step="7" tabindex="0" transform="translate(765 443)"><circle r="13"/><text>08</text></g>
-            <g class="badge" data-step="8" tabindex="0" transform="translate(36 300)"><circle r="13"/><text>09</text></g>
+            <rect class="box" x="300" y="470" width="190" height="86" rx="10" />
+            <text class="box-title" x="318" y="506">serve 量測</text>
+            <text class="box-sub" x="318" y="528">incumbent ∥ candidate</text>
+
+            <rect class="box" x="560" y="470" width="170" height="86" rx="10" />
+            <text class="box-title" x="578" y="506">close</text>
+            <text class="box-sub" x="578" y="528">疊 PASS → joint</text>
+
+            <rect class="box" x="800" y="470" width="130" height="86" rx="10" />
+            <text class="box-title" x="818" y="506">結果</text>
+            <text class="box-sub" x="818" y="528">successor / 保留</text>
+
+            <path id="e01" class="edge agent" d="M240 85 H330" />
+            <path id="e02" class="edge agent" d="M520 85 H650" />
+            <path id="e03" class="edge caller" d="M425 128 V220" />
+            <path id="e04" class="edge caller" d="M505 220 V160 H425 V128" />
+            <path id="e05" class="edge caller" d="M360 128 V180 H150 V470" />
+            <path id="e06" class="edge measure" d="M230 513 H300" />
+            <path id="e07" class="edge measure" d="M490 513 H560" />
+            <path id="e08" class="edge close" d="M730 513 H800" />
+            <path id="e09" class="edge loop" d="M865 556 V640 H36 V85 H70" />
+
+            <g class="badge" data-step="0" tabindex="0" transform="translate(285 85)"><circle r="13"/><text>01</text></g>
+            <g class="badge" data-step="1" tabindex="0" transform="translate(585 85)"><circle r="13"/><text>02</text></g>
+            <g class="badge" data-step="2" tabindex="0" transform="translate(425 174)"><circle r="13"/><text>03</text></g>
+            <g class="badge" data-step="3" tabindex="0" transform="translate(505 174)"><circle r="13"/><text>04</text></g>
+            <g class="badge" data-step="4" tabindex="0" transform="translate(150 400)"><circle r="13"/><text>05</text></g>
+            <g class="badge" data-step="5" tabindex="0" transform="translate(265 513)"><circle r="13"/><text>06</text></g>
+            <g class="badge" data-step="6" tabindex="0" transform="translate(525 513)"><circle r="13"/><text>07</text></g>
+            <g class="badge" data-step="7" tabindex="0" transform="translate(765 513)"><circle r="13"/><text>08</text></g>
+            <g class="badge" data-step="8" tabindex="0" transform="translate(36 320)"><circle r="13"/><text>09</text></g>
           </svg>
         </div>
 
@@ -441,21 +461,21 @@
         title: "派給各條 Lane",
         stage: "改檔",
         from: "呼叫方",
-        to: "Lanes",
-        purpose: "各改自己 glob 內一處",
-        payload: ["direction", "globs", "hypothesis.txt"],
-        note: "條數由本 Test 宣告。Lane 不准開機，也不准改 measure。開 Round 時 harness 已在量 incumbent。",
+        to: "L1 … Ln",
+        purpose: "每條拿到不重疊 glob + 具體方向",
+        payload: ["direction", "globs", "served model path"],
+        note: "條數由 Test 宣告。每條方向要點名 glob 內真實檔與符號，且落在本輪實際服務的模型路徑。開 Round 時 harness 已在各裝置量 incumbent。",
         edges: ["e03"]
       },
       {
         id: "04",
         title: "Lane 交回改動",
         stage: "改檔",
-        from: "Lanes",
+        from: "L1 … Ln",
         to: "呼叫方",
-        purpose: "交回工作樹與假設",
+        purpose: "只交工作樹與假設，不開機",
         payload: ["改動樹", "/traces/hypothesis.txt"],
-        note: "沒改到原始碼會同一輪重派一次。hypothesis 必須寫在 /traces/。",
+        note: "准：glob 內改 1 處、寫 hypothesis。不准：開機、改 measure、動 glob 外、改 boot-breaking key。沒改到碼就同輪重派一次；hypothesis 必須在 /traces/。",
         edges: ["e04"]
       },
       {
