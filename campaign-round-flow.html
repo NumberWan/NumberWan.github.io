@@ -9,16 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f0f3f7;
-      --ink: #1a2332;
-      --muted: #5a6b7d;
-      --line: #c5d0dc;
+      --bg: #e9eef4;
+      --ink: #142033;
+      --muted: #526275;
+      --line: #b8c4d2;
       --card: #ffffff;
-      --host: #fff1e6;
-      --lane: #e7f0ff;
-      --harness: #e6f6ec;
+      --host: #ffe8d6;
+      --lane: #dce9ff;
+      --harness: #d9f3e4;
       --agent: #c2410c;
-      --caller: #4f46a8;
+      --caller: #4338a8;
       --measure: #0f766e;
       --close: #b91c1c;
       --loop: #475569;
@@ -30,66 +30,75 @@
     html, body { margin: 0; }
     body {
       background:
-        radial-gradient(1200px 500px at 10% -10%, #dfe8f4 0%, transparent 60%),
-        radial-gradient(900px 420px at 100% 0%, #e8efe8 0%, transparent 55%),
+        radial-gradient(1400px 620px at 8% -12%, #d5e2f4 0%, transparent 58%),
+        radial-gradient(1000px 520px at 100% 0%, #dce9df 0%, transparent 52%),
         var(--bg);
       color: var(--ink);
       font-family: var(--sans);
       line-height: 1.45;
     }
     .page {
-      width: min(1180px, calc(100% - 32px));
-      margin: 28px auto 72px;
+      width: min(1680px, calc(100% - 24px));
+      margin: 16px auto 40px;
     }
     .eyebrow {
       color: var(--muted);
       font-size: 12px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       font-family: var(--mono);
     }
     h1 {
       font-family: var(--serif);
       font-weight: 500;
-      font-size: clamp(26px, 3.4vw, 36px);
-      margin: 0 0 8px;
+      font-size: clamp(28px, 3vw, 40px);
+      margin: 0 0 6px;
       letter-spacing: -0.02em;
     }
     .lede {
-      max-width: 46rem;
+      max-width: 58rem;
       color: var(--muted);
-      margin: 0 0 22px;
+      margin: 0 0 14px;
       font-size: 15px;
     }
     .shell {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 300px;
-      gap: 16px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 14px;
+      align-items: stretch;
+      min-height: calc(100vh - 140px);
     }
-    @media (max-width: 980px) {
-      .shell { grid-template-columns: 1fr; }
+    @media (max-width: 1100px) {
+      .shell { grid-template-columns: 1fr; min-height: 0; }
       .side { position: static; }
     }
     .board, .side {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 14px;
     }
-    .board { padding: 14px; }
+    .board {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
     .side {
       padding: 18px 18px 16px;
       position: sticky;
-      top: 16px;
-      min-height: 360px;
+      top: 12px;
+      align-self: start;
+      max-height: calc(100vh - 24px);
+      overflow: auto;
     }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      flex: 0 0 auto;
     }
     button {
       font: inherit;
@@ -98,7 +107,7 @@
       background: #fff;
       color: var(--ink);
       border-radius: 999px;
-      padding: 7px 13px;
+      padding: 8px 14px;
       font-size: 14px;
     }
     button:hover { border-color: #8fa0b3; }
@@ -115,48 +124,50 @@
       font-family: var(--mono);
     }
     .canvas-wrap {
+      flex: 1 1 auto;
       overflow: auto;
       border: 1px solid var(--line);
       border-radius: 12px;
       background: #fff;
+      min-height: 620px;
     }
     svg {
       display: block;
       width: 100%;
-      min-width: 920px;
       height: auto;
+      min-width: 1100px;
     }
     .zone-fill-host { fill: var(--host); }
     .zone-fill-lane { fill: var(--lane); }
     .zone-fill-harness { fill: var(--harness); }
     .zone-label {
       fill: var(--muted);
-      font-size: 11px;
-      letter-spacing: 0.06em;
+      font-size: 13px;
+      letter-spacing: 0.05em;
       font-family: var(--mono);
     }
     .box {
       fill: #fff;
-      stroke: #9aa8b8;
-      stroke-width: 1.25;
+      stroke: #8fa0b3;
+      stroke-width: 1.4;
     }
     .box-title {
       fill: var(--ink);
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 600;
       font-family: var(--sans);
     }
     .box-sub {
       fill: var(--muted);
-      font-size: 11px;
+      font-size: 12px;
       font-family: var(--sans);
     }
     .edge {
       fill: none;
-      stroke-width: 2.1;
+      stroke-width: 2.4;
       stroke-linecap: round;
       stroke-linejoin: round;
-      opacity: 0.18;
+      opacity: 0.16;
       transition: opacity 120ms ease;
       marker-end: url(#arrow);
     }
@@ -167,18 +178,18 @@
     .edge.close { stroke: var(--close); }
     .edge.loop {
       stroke: var(--loop);
-      stroke-dasharray: 5 4;
+      stroke-dasharray: 6 5;
       marker-end: url(#arrow-loop);
     }
     .badge { cursor: pointer; }
     .badge circle {
       fill: #fff;
       stroke: #64748b;
-      stroke-width: 1.5;
+      stroke-width: 1.6;
     }
     .badge text {
       fill: var(--ink);
-      font-size: 11px;
+      font-size: 12px;
       font-family: var(--mono);
       font-weight: 600;
       text-anchor: middle;
@@ -193,21 +204,21 @@
     .badge:focus { outline: none; }
     .badge:focus circle {
       stroke: var(--caller);
-      stroke-width: 2.5;
+      stroke-width: 2.6;
     }
     .step-id {
       font-family: var(--mono);
-      font-size: 28px;
+      font-size: 30px;
       line-height: 1;
       margin: 0 0 6px;
       letter-spacing: 0.04em;
     }
     .step-title {
-      font-size: 17px;
+      font-size: 20px;
       font-weight: 600;
       margin: 0 0 14px;
     }
-    .kv { display: grid; gap: 12px; margin-bottom: 16px; }
+    .kv { display: grid; gap: 12px; margin-bottom: 14px; }
     .kv dt {
       color: var(--muted);
       font-size: 12px;
@@ -228,9 +239,31 @@
       background: #f7f9fc;
       font-family: var(--mono);
     }
+    .detail {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .detail h3 {
+      margin: 0 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .detail ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .detail li { margin: 0 0 4px; }
     .note {
       border-top: 1px solid var(--line);
-      padding-top: 14px;
+      margin-top: 12px;
+      padding-top: 12px;
       color: var(--muted);
       font-size: 13px;
     }
@@ -238,9 +271,10 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px 16px;
-      margin-top: 12px;
+      margin-top: 10px;
       color: var(--muted);
       font-size: 12px;
+      flex: 0 0 auto;
     }
     .legend i {
       display: inline-block;
@@ -259,7 +293,8 @@
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 10px;
+      flex: 0 0 auto;
     }
     .timeline button {
       border-radius: 10px;
@@ -290,7 +325,7 @@
   <div class="page">
     <p class="eyebrow">Test · Round · Lane</p>
     <h1>一個大輪怎麼交接</h1>
-    <p class="lede">點編號看這一手誰交給誰。開 Test 前先凍結 gate（尺寸、樣本數 N、Round 預算、Lane 數）。晉升或保留都計 1 Round。</p>
+    <p class="lede">點圖上編號，右側會寫清楚這一步誰交誰、做什麼、不准做什麼、怎樣才算過。開 Test 前先凍結 gate（影像尺寸、樣本數 N、Round 預算、Lane 數）。晉升或保留都計 1 Round。</p>
 
     <div class="shell">
       <div class="board">
@@ -303,7 +338,7 @@
         </div>
 
         <div class="canvas-wrap">
-          <svg viewBox="0 0 980 720" role="img" aria-label="Test Round Lane 交接圖">
+          <svg viewBox="0 0 1280 860" role="img" aria-label="Test Round Lane 交接圖">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0 0 L10 5 L0 10 z" fill="#475569" />
@@ -313,86 +348,92 @@
               </marker>
             </defs>
 
-            <rect class="zone-fill-host" x="0" y="0" width="980" height="180" />
-            <rect class="zone-fill-lane" x="0" y="180" width="980" height="230" />
-            <rect class="zone-fill-harness" x="0" y="410" width="980" height="310" />
+            <rect class="zone-fill-host" x="0" y="0" width="1280" height="220" />
+            <rect class="zone-fill-lane" x="0" y="220" width="1280" height="280" />
+            <rect class="zone-fill-harness" x="0" y="500" width="1280" height="360" />
 
-            <text class="zone-label" x="20" y="24">主腦與呼叫方</text>
-            <text class="zone-label" x="20" y="202">並行 Lanes（條數由 Test 宣告）</text>
-            <text class="zone-label" x="20" y="432">harness · serve / close</text>
+            <text class="zone-label" x="28" y="30">① 主腦與呼叫方 · 派工</text>
+            <text class="zone-label" x="28" y="246">② 並行 Lanes · 改檔（條數由 Test 宣告）</text>
+            <text class="zone-label" x="28" y="526">③ harness · submit / serve / close</text>
 
-            <rect class="box" x="70" y="42" width="170" height="86" rx="10" />
-            <text class="box-title" x="88" y="78">主腦</text>
-            <text class="box-sub" x="88" y="100">讀 skill / history</text>
+            <rect class="box" x="80" y="56" width="240" height="118" rx="12" />
+            <text class="box-title" x="100" y="96">主腦</text>
+            <text class="box-sub" x="100" y="122">讀 skill + history</text>
+            <text class="box-sub" x="100" y="144">決定不重疊 glob／方向</text>
 
-            <rect class="box" x="330" y="42" width="190" height="86" rx="10" />
-            <text class="box-title" x="348" y="78">呼叫方</text>
-            <text class="box-sub" x="348" y="100">orchestrator</text>
+            <rect class="box" x="420" y="56" width="260" height="118" rx="12" />
+            <text class="box-title" x="440" y="96">呼叫方 orchestrator</text>
+            <text class="box-sub" x="440" y="122">派工、檢查、送測、close</text>
+            <text class="box-sub" x="440" y="144">Lane 從不自己開機</text>
 
-            <rect class="box" x="650" y="42" width="190" height="86" rx="10" />
-            <text class="box-title" x="668" y="78">history.md</text>
-            <text class="box-sub" x="668" y="100">跨輪實測摘要</text>
+            <rect class="box" x="820" y="56" width="260" height="118" rx="12" />
+            <text class="box-title" x="840" y="96">history.md</text>
+            <text class="box-sub" x="840" y="122">跨輪實測摘要</text>
+            <text class="box-sub" x="840" y="144">median · change · 失敗原因</text>
 
-            <!-- parallel lane cards -->
-            <rect class="box" x="70" y="220" width="190" height="92" rx="10" />
-            <text class="box-title" x="88" y="250">L1</text>
-            <text class="box-sub" x="88" y="270">自己的 glob</text>
-            <text class="box-sub" x="88" y="288">改 1 處熱路徑</text>
+            <rect class="box" x="80" y="276" width="250" height="120" rx="12" />
+            <text class="box-title" x="100" y="316">L1</text>
+            <text class="box-sub" x="100" y="342">自己的 glob，改 1 處</text>
+            <text class="box-sub" x="100" y="364">落在服務熱路徑</text>
 
-            <rect class="box" x="286" y="220" width="190" height="92" rx="10" />
-            <text class="box-title" x="304" y="250">L2</text>
-            <text class="box-sub" x="304" y="270">自己的 glob</text>
-            <text class="box-sub" x="304" y="288">與 L1 不重疊</text>
+            <rect class="box" x="360" y="276" width="250" height="120" rx="12" />
+            <text class="box-title" x="380" y="316">L2</text>
+            <text class="box-sub" x="380" y="342">自己的 glob，與 L1 不重疊</text>
+            <text class="box-sub" x="380" y="364">同輪並行</text>
 
-            <rect class="box" x="502" y="220" width="190" height="92" rx="10" />
-            <text class="box-title" x="520" y="250">L3 …</text>
-            <text class="box-sub" x="520" y="270">依宣告繼續排</text>
-            <text class="box-sub" x="520" y="288">例：4 或 5 條</text>
+            <rect class="box" x="640" y="276" width="250" height="120" rx="12" />
+            <text class="box-title" x="660" y="316">L3 …</text>
+            <text class="box-sub" x="660" y="342">依宣告繼續排</text>
+            <text class="box-sub" x="660" y="364">例：4 或 5 條</text>
 
-            <rect class="box" x="718" y="220" width="192" height="92" rx="10" />
-            <text class="box-title" x="736" y="250">Ln</text>
-            <text class="box-sub" x="736" y="270">同輪並行</text>
-            <text class="box-sub" x="736" y="288">各自裝置量測</text>
+            <rect class="box" x="920" y="276" width="250" height="120" rx="12" />
+            <text class="box-title" x="940" y="316">Ln</text>
+            <text class="box-sub" x="940" y="342">各自裝置量測</text>
+            <text class="box-sub" x="940" y="364">只交工作樹</text>
 
-            <rect class="box" x="70" y="328" width="840" height="58" rx="10" />
-            <text class="box-sub" x="88" y="352">每條只准：改 glob 內檔、寫 /traces/hypothesis.txt、交回工作樹</text>
-            <text class="box-sub" x="88" y="370">每條不准：開機、改 measure、動 glob 外、改 boot-breaking key、離服務路徑亂改</text>
+            <rect class="box" x="80" y="416" width="1090" height="60" rx="12" />
+            <text class="box-sub" x="100" y="442">准：glob 內改檔、寫 /traces/hypothesis.txt、交回工作樹　　不准：開機、改 measure、動 glob 外、改 boot-breaking key、離服務路徑／錯裝置分支</text>
+            <text class="box-sub" x="100" y="462">開 Round 時 harness 已在各裝置量 incumbent；Lane 編輯與 baseline 並行</text>
 
-            <rect class="box" x="70" y="470" width="160" height="86" rx="10" />
-            <text class="box-title" x="88" y="506">submit</text>
-            <text class="box-sub" x="88" y="528">出 ticket</text>
+            <rect class="box" x="80" y="560" width="220" height="120" rx="12" />
+            <text class="box-title" x="100" y="600">05 submit</text>
+            <text class="box-sub" x="100" y="626">還原 glob 外改動</text>
+            <text class="box-sub" x="100" y="648">出 ticket 才送測</text>
 
-            <rect class="box" x="300" y="470" width="190" height="86" rx="10" />
-            <text class="box-title" x="318" y="506">serve 量測</text>
-            <text class="box-sub" x="318" y="528">incumbent ∥ candidate</text>
+            <rect class="box" x="360" y="560" width="260" height="120" rx="12" />
+            <text class="box-title" x="380" y="600">06 serve 量測</text>
+            <text class="box-sub" x="380" y="626">同裝置 incumbent ∥ candidate</text>
+            <text class="box-sub" x="380" y="648">N 筆 e2e 中位數</text>
 
-            <rect class="box" x="560" y="470" width="170" height="86" rx="10" />
-            <text class="box-title" x="578" y="506">close</text>
-            <text class="box-sub" x="578" y="528">疊 PASS → joint</text>
+            <rect class="box" x="680" y="560" width="240" height="120" rx="12" />
+            <text class="box-title" x="700" y="600">07–08 close</text>
+            <text class="box-sub" x="700" y="626">只疊 PASS → joint</text>
+            <text class="box-sub" x="700" y="648">嚴格變快才晉升</text>
 
-            <rect class="box" x="800" y="470" width="130" height="86" rx="10" />
-            <text class="box-title" x="818" y="506">結果</text>
-            <text class="box-sub" x="818" y="528">successor / 保留</text>
+            <rect class="box" x="980" y="560" width="190" height="120" rx="12" />
+            <text class="box-title" x="1000" y="600">結果</text>
+            <text class="box-sub" x="1000" y="626">successor 或保留</text>
+            <text class="box-sub" x="1000" y="648">都計 1 Round</text>
 
-            <path id="e01" class="edge agent" d="M240 85 H330" />
-            <path id="e02" class="edge agent" d="M520 85 H650" />
-            <path id="e03" class="edge caller" d="M425 128 V220" />
-            <path id="e04" class="edge caller" d="M505 220 V160 H425 V128" />
-            <path id="e05" class="edge caller" d="M360 128 V180 H150 V470" />
-            <path id="e06" class="edge measure" d="M230 513 H300" />
-            <path id="e07" class="edge measure" d="M490 513 H560" />
-            <path id="e08" class="edge close" d="M730 513 H800" />
-            <path id="e09" class="edge loop" d="M865 556 V640 H36 V85 H70" />
+            <path id="e01" class="edge agent" d="M320 115 H420" />
+            <path id="e02" class="edge agent" d="M680 115 H820" />
+            <path id="e03" class="edge caller" d="M550 174 V276" />
+            <path id="e04" class="edge caller" d="M650 276 V200 H550 V174" />
+            <path id="e05" class="edge caller" d="M480 174 V230 H190 V560" />
+            <path id="e06" class="edge measure" d="M300 620 H360" />
+            <path id="e07" class="edge measure" d="M620 620 H680" />
+            <path id="e08" class="edge close" d="M920 620 H980" />
+            <path id="e09" class="edge loop" d="M1075 680 V780 H40 V115 H80" />
 
-            <g class="badge" data-step="0" tabindex="0" transform="translate(285 85)"><circle r="13"/><text>01</text></g>
-            <g class="badge" data-step="1" tabindex="0" transform="translate(585 85)"><circle r="13"/><text>02</text></g>
-            <g class="badge" data-step="2" tabindex="0" transform="translate(425 174)"><circle r="13"/><text>03</text></g>
-            <g class="badge" data-step="3" tabindex="0" transform="translate(505 174)"><circle r="13"/><text>04</text></g>
-            <g class="badge" data-step="4" tabindex="0" transform="translate(150 400)"><circle r="13"/><text>05</text></g>
-            <g class="badge" data-step="5" tabindex="0" transform="translate(265 513)"><circle r="13"/><text>06</text></g>
-            <g class="badge" data-step="6" tabindex="0" transform="translate(525 513)"><circle r="13"/><text>07</text></g>
-            <g class="badge" data-step="7" tabindex="0" transform="translate(765 513)"><circle r="13"/><text>08</text></g>
-            <g class="badge" data-step="8" tabindex="0" transform="translate(36 320)"><circle r="13"/><text>09</text></g>
+            <g class="badge" data-step="0" tabindex="0" transform="translate(370 115)"><circle r="16"/><text>01</text></g>
+            <g class="badge" data-step="1" tabindex="0" transform="translate(750 115)"><circle r="16"/><text>02</text></g>
+            <g class="badge" data-step="2" tabindex="0" transform="translate(550 225)"><circle r="16"/><text>03</text></g>
+            <g class="badge" data-step="3" tabindex="0" transform="translate(650 225)"><circle r="16"/><text>04</text></g>
+            <g class="badge" data-step="4" tabindex="0" transform="translate(190 490)"><circle r="16"/><text>05</text></g>
+            <g class="badge" data-step="5" tabindex="0" transform="translate(330 620)"><circle r="16"/><text>06</text></g>
+            <g class="badge" data-step="6" tabindex="0" transform="translate(650 620)"><circle r="16"/><text>07</text></g>
+            <g class="badge" data-step="7" tabindex="0" transform="translate(950 620)"><circle r="16"/><text>08</text></g>
+            <g class="badge" data-step="8" tabindex="0" transform="translate(40 400)"><circle r="16"/><text>09</text></g>
           </svg>
         </div>
 
@@ -419,7 +460,7 @@
             <dd id="step-to">主腦</dd>
           </div>
           <div>
-            <dt>目的</dt>
+            <dt>這一步在幹嘛</dt>
             <dd id="step-purpose">先讀 skill，再讀上一輪實測</dd>
           </div>
           <div>
@@ -427,7 +468,21 @@
             <dd><div class="chip-row" id="step-payload"></div></dd>
           </div>
         </dl>
-        <p class="note" id="step-note">主腦決定互不重疊、盡量闊的 glob 和方向。</p>
+        <div class="detail">
+          <div>
+            <h3>要做</h3>
+            <ul id="step-do"></ul>
+          </div>
+          <div>
+            <h3>不准</h3>
+            <ul id="step-dont"></ul>
+          </div>
+          <div>
+            <h3>怎樣才算過</h3>
+            <ul id="step-ok"></ul>
+          </div>
+        </div>
+        <p class="note" id="step-note"></p>
       </aside>
     </div>
   </div>
@@ -436,13 +491,26 @@
     const steps = [
       {
         id: "01",
-        title: "主腦讀 skill",
+        title: "主腦讀 skill 與 history",
         stage: "派工",
         from: "呼叫方",
         to: "主腦",
-        purpose: "先讀 skill，再讀上一輪實測",
+        purpose: "讀完規則與上一輪實測後，才准派本輪方向",
         payload: ["history.md", "campaign-round-operator", "parallel-round-campaign"],
-        note: "主腦決定互不重疊、盡量闊的 glob 和方向；方向必須落在本 Test 實際服務的模型路徑上。",
+        do: [
+          "讀 operator／lane skill",
+          "讀 history：誰 PASS、誰離路徑、誰 init-once",
+          "確認本 Test 凍結的尺寸、N、Round 預算、Lane 數"
+        ],
+        dont: [
+          "還沒讀 history 就派與上輪相同的失敗方向",
+          "把產品專用 boot key 寫進通用 skill"
+        ],
+        ok: [
+          "主腦能說出本輪服務的模型路徑",
+          "準備好條數正確、互不重疊的 glob 草案"
+        ],
+        note: "這一步只決策，不改碼、不開機。",
         edges: ["e01"]
       },
       {
@@ -451,9 +519,22 @@
         stage: "派工",
         from: "呼叫方",
         to: "history.md",
-        purpose: "留下跨輪可讀的實測摘要",
+        purpose: "把上一輪可證的數字與失敗原因留給下一輪主腦",
         payload: ["median e2e", "change=cand−inc", "PASS/FAIL", "失敗原因"],
-        note: "下一輪主腦先讀這裡，避開已失敗、離路徑、init-once 的改法。",
+        do: [
+          "寫每條 Lane 與 joint 的 median",
+          "寫 change = candidate − incumbent（負數＝變快）",
+          "寫 rejected／離路徑／boot 失敗原因"
+        ],
+        dont: [
+          "只寫「看起來快一點」沒有數字",
+          "把未量測的 edit-only 樹當成 successor"
+        ],
+        ok: [
+          "下一輪主腦只看 history 就能避開已知雷",
+          "promote／retain 都有一行記錄"
+        ],
+        note: "history 是跨輪唯一連續記憶；不要指望主腦還留著上輪對話。",
         edges: ["e02"]
       },
       {
@@ -462,9 +543,23 @@
         stage: "改檔",
         from: "呼叫方",
         to: "L1 … Ln",
-        purpose: "每條拿到不重疊 glob + 具體方向",
+        purpose: "每條拿到不重疊 glob + 可打開的具體方向",
         payload: ["direction", "globs", "served model path"],
-        note: "條數由 Test 宣告。每條方向要點名 glob 內真實檔與符號，且落在本輪實際服務的模型路徑。開 Round 時 harness 已在各裝置量 incumbent。",
+        do: [
+          "條數用本 Test 宣告值（例 4 或 5）",
+          "glob 盡量目錄級、互不重疊、至少命中一個真檔",
+          "方向點名 glob 內真實檔與符號，且在服務熱路徑／正確裝置分支"
+        ],
+        dont: [
+          "把方向指到 sibling 產品或死碼",
+          "指到 CUDA-only／CPU-only 而 gate 跑 NPU",
+          "只給「優化一下」這種空方向"
+        ],
+        ok: [
+          "每條 Lane 都能打開被點名的檔",
+          "開 Round 時 harness 已在各裝置開始量 incumbent"
+        ],
+        note: "派工當下 baseline 量測可以並行，不必等 Lane 改完。",
         edges: ["e03"]
       },
       {
@@ -473,31 +568,73 @@
         stage: "改檔",
         from: "L1 … Ln",
         to: "呼叫方",
-        purpose: "只交工作樹與假設，不開機",
+        purpose: "只交工作樹與假設；Lane 自己不准開機",
         payload: ["改動樹", "/traces/hypothesis.txt"],
-        note: "准：glob 內改 1 處、寫 hypothesis。不准：開機、改 measure、動 glob 外、改 boot-breaking key。沒改到碼就同輪重派一次；hypothesis 必須在 /traces/。",
+        do: [
+          "在 glob 內改一處對準瓶頸的碼",
+          "把假設寫進 /traces/hypothesis.txt",
+          "發現符號不在呼叫鏈就改寫同 glob 的 on-path 符號，或停手並說清楚"
+        ],
+        dont: [
+          "開機、改 measure、動 glob 外",
+          "改 boot-breaking key",
+          "只做 host micro-edit（cache boolean／hoist import／縮 idle timeout）",
+          "把 hypothesis 寫到 /work/traces/"
+        ],
+        ok: [
+          "工作樹相對 incumbent 確有原始碼差異",
+          "沒改到碼 → 同輪重派一次；再空就不送測"
+        ],
+        note: "Lane 的工作是改對地方；量測與開機是 harness 的事。",
         edges: ["e04"]
       },
       {
         id: "05",
-        title: "送測前檢查",
+        title: "送測前檢查 → submit",
         stage: "檢查",
         from: "呼叫方",
         to: "submit",
-        purpose: "還原 glob 外改動；壞鍵打回",
-        payload: ["outside edits", "boot-breaking keys"],
-        note: "boot-breaking 或 CUDA/CPU 離路徑改動打回一次；再壞就不送測。",
+        purpose: "清掉非法改動後才出 ticket",
+        payload: ["outside edits", "boot-breaking keys", "ticket"],
+        do: [
+          "還原 glob 外改動",
+          "boot-breaking／離路徑改動打回一次並說明",
+          "通過才 submit 出 ticket"
+        ],
+        dont: [
+          "把 unsettled／髒樹直接當候選",
+          "第二次仍壞還硬送測"
+        ],
+        ok: [
+          "ticket 對應的樹只差在自己的 glob 內",
+          "打回後仍壞 → 本 Lane 本輪 rejected，不擋其他 PASS"
+        ],
+        note: "檢查失敗是這一條的負結果，不是整輪作廢。",
         edges: ["e05"]
       },
       {
         id: "06",
-        title: "各自量測",
+        title: "各自 serve 量測",
         stage: "量測",
         from: "submit",
         to: "serve",
-        purpose: "同裝置比 incumbent 與 candidate",
-        payload: ["ticket", "N samples", "median e2e", "凍結尺寸"],
-        note: "影像 gate：同一 process 取 N 筆 e2e 中位數。N 與尺寸在 Round 1 前凍結。開機成功後就在該 process 量，不再重開。",
+        purpose: "同裝置比 incumbent 與 candidate 的 N 筆 median",
+        payload: ["N samples", "median e2e", "凍結尺寸"],
+        do: [
+          "開機成功後就在同一 process 量，不再重開「乾淨量測」",
+          "每邊取宣告的 N 筆 e2e，用中位數",
+          "candidate median 嚴格小於同裝置 incumbent median 才 PASS"
+        ],
+        dont: [
+          "用 3 筆短樣本當最終判決（除非 Test 宣告就是那個 N）",
+          "把 max−min 當成通過門檻",
+          "開不起來就立刻判死：先把 log 交回 Lane，最多 debug 30 次"
+        ],
+        ok: [
+          "兩邊樣本數都是宣告的 N",
+          "記錄 min／max／median，但只靠 median 判決"
+        ],
+        note: "便宜 1024² 常用 N=30；昂貴 4096² 可宣告 N=5，但兩側必須同一 N。",
         edges: ["e06"]
       },
       {
@@ -506,9 +643,22 @@
         stage: "合併",
         from: "serve",
         to: "close",
-        purpose: "unsettled 改成 rejected，不擋 PASS",
+        purpose: "把卡住的 Lane 收成 rejected，讓 PASS 能進 close",
         payload: ["PASS lanes", "FAIL/rejected"],
-        note: "一條起不來的 Lane 不能把整輪 PASS 一起擋掉。",
+        do: [
+          "unsettled → rejected",
+          "只收集本輪 PASS 的樹",
+          "沒有 PASS 就直接 retain，不花 joint 樣本"
+        ],
+        dont: [
+          "因為一條起不來就拒絕整輪 close",
+          "把 FAIL 樹疊進 joint"
+        ],
+        ok: [
+          "close 輸入裡只有 PASS",
+          "每條 Lane 都有明確終態"
+        ],
+        note: "一條 Lane 的負結果已經付過 incumbent 樣本成本；不要再擋別人。",
         edges: ["e07"]
       },
       {
@@ -517,20 +667,47 @@
         stage: "合併",
         from: "close",
         to: "結果",
-        purpose: "依 Lane 順序疊 PASS，再量一次 joint",
+        purpose: "依 Lane 順序疊 PASS，再量一次 joint；嚴格變快才晉升",
         payload: ["composed tree", "joint median", "incumbent mean"],
-        note: "joint incumbent 用本輪已完成的 Lane baseline 平均。joint candidate 嚴格變快才寫 successor；否則保留。",
+        do: [
+          "按 L1→Ln 順序疊 PASS",
+          "joint incumbent = 本輪已完成 Lane baseline 的平均（不再重量）",
+          "joint candidate 開機一次，取同一 N；嚴格變快 → 寫 successor"
+        ],
+        dont: [
+          "把多條薄 PASS 直接當成 campaign 變快",
+          "joint 再量一次 incumbent",
+          "持平或變慢還 promote"
+        ],
+        ok: [
+          "joint candidate < joint incumbent → successor 成下輪基座",
+          "否則保留 incumbent，一樣寫 round 記錄"
+        ],
+        note: "晉升看 joint，不看單條 Lane。",
         edges: ["e08"]
       },
       {
         id: "09",
-        title: "未滿預算就回去",
+        title: "計入 1 Round，未滿預算就回去",
         stage: "回圈",
         from: "結果",
         to: "主腦",
-        purpose: "計入 1 Round，進入下一輪",
+        purpose: "promote 或 retain 都 +1；滿宣告預算才結束 Test",
         payload: ["completed++", "history.md", "successor|incumbent"],
-        note: "晉升與保留都計入。滿宣告的 Round 預算才結束這個 Test。",
+        do: [
+          "completed += 1",
+          "更新 history",
+          "未滿預算 → 帶新 incumbent／successor 回 01"
+        ],
+        dont: [
+          "retain 就不計入、再白跑一輪「補數」",
+          "下一個 Test 偷用上一個 successor（除非使用者點名）"
+        ],
+        ok: [
+          "closed 數 == 宣告 Round 預算 → Test 結束",
+          "否則主腦重新派不重疊方向"
+        ],
+        note: "Test 是固定預算；每一輪 close 都算數。",
         edges: ["e09"]
       }
     ];
@@ -538,6 +715,9 @@
     const badges = [...document.querySelectorAll(".badge")];
     const edges = Object.fromEntries([...document.querySelectorAll(".edge")].map((el) => [el.id, el]));
     const payloadEl = document.getElementById("step-payload");
+    const doEl = document.getElementById("step-do");
+    const dontEl = document.getElementById("step-dont");
+    const okEl = document.getElementById("step-ok");
     const timeline = document.getElementById("timeline");
     let index = 0;
     let showAll = true;
@@ -559,6 +739,15 @@
       timeline.appendChild(btn);
     });
 
+    function fillList(el, items) {
+      el.innerHTML = "";
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        el.appendChild(li);
+      });
+    }
+
     function render(step, all) {
       document.getElementById("step-id").textContent = step.id;
       document.getElementById("step-title").textContent = step.title;
@@ -573,6 +762,9 @@
         chip.textContent = item;
         payloadEl.appendChild(chip);
       });
+      fillList(doEl, step.do);
+      fillList(dontEl, step.dont);
+      fillList(okEl, step.ok);
 
       Object.values(edges).forEach((edge) => {
         edge.classList.toggle("on", all || step.edges.includes(edge.id));
@@ -620,7 +812,7 @@
           return;
         }
         select(index + 1, false);
-      }, 1600);
+      }, 2200);
     }
 
     badges.forEach((badge, i) => {
