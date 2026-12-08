@@ -339,67 +339,128 @@
     }
     .compare {
       margin-top: 10px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      background: #fbfdfb;
       display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-    @media (max-width: 1100px) {
-      .compare { grid-template-columns: 1fr; }
+    .compare-panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px 14px;
+      background: #fbfdfb;
     }
     .compare-panel h2 {
-      margin: 0 0 8px;
-      font-size: 13px;
-      color: var(--muted);
+      margin: 0 0 4px;
+      font-size: 14px;
+      color: var(--ink);
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
     }
-    .compare-panel p {
-      margin: 0 0 8px;
+    .compare-panel .sub {
+      margin: 0 0 10px;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 13px;
+    }
+    .callout {
+      margin: 10px 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .callout.bad {
+      background: #f8e8e8;
+      color: #7f1d1d;
+      border: 1px solid #e8b4b4;
+    }
+    .callout.good {
+      background: #e7f5ee;
+      color: #14532d;
+      border: 1px solid #9dceb5;
     }
     .gantt {
       display: grid;
-      gap: 5px;
+      gap: 7px;
       font-family: var(--mono);
       font-size: 11px;
     }
+    .gantt-axis,
     .gantt-row {
       display: grid;
-      grid-template-columns: 36px 1fr;
+      grid-template-columns: 40px 1fr;
       gap: 8px;
       align-items: center;
     }
-    .gantt-label { color: var(--muted); }
-    .bars {
+    .gantt-axis .marks {
       display: grid;
-      grid-template-columns: repeat(16, 1fr);
+      grid-template-columns: 6fr 6fr 2fr;
       gap: 2px;
-      height: 16px;
+      color: var(--muted);
+      font-size: 10px;
     }
-    .bars span {
-      border-radius: 3px;
-      background: #e6ece7;
+    .gantt-axis .marks span {
+      text-align: center;
+      border-bottom: 1px dashed #c5d0c8;
+      padding-bottom: 2px;
     }
-    .bars .work { background: #6b9fd4; }
-    .bars .wait { background: #e8b4b4; }
-    .bars .merge { background: #5fad8a; }
-    .bars .queue { background: #c4b5a0; }
-    .bars .head { background: #e39a5d; }
+    .gantt-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .track {
+      display: flex;
+      gap: 2px;
+      height: 28px;
+      min-width: 0;
+    }
+    .seg {
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .seg.t1 { background: #5b8fc7; flex: 6; }
+    .seg.t1.short { flex: 3; }
+    .seg.t1.mid { flex: 4; }
+    .seg.t1.long { flex: 6; }
+    .seg.t2 { background: #3f7ab0; flex: 5; }
+    .seg.t2b { background: #2f6ea8; flex: 4; }
+    .seg.idle {
+      background: #e8b4b4;
+      color: #7f1d1d;
+      flex: 3;
+    }
+    .seg.idle.long { flex: 3; }
+    .seg.idle.mid { flex: 2; }
+    .seg.idle.short { flex: 2; }
+    .seg.joint {
+      background: #5fad8a;
+      flex: 2;
+    }
+    .seg.queue {
+      background: #c4b5a0;
+      color: #4a3f32;
+      flex: 1;
+    }
+    .seg.merge {
+      background: #3f9a72;
+      flex: 1;
+    }
     .gantt-key {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 12px;
-      margin-top: 8px;
+      gap: 8px 14px;
+      margin-top: 2px;
       color: var(--muted);
       font-size: 11px;
       font-family: var(--mono);
-      grid-column: 1 / -1;
     }
     .gantt-key i {
       display: inline-block;
@@ -409,9 +470,10 @@
       margin-right: 4px;
       vertical-align: -1px;
     }
-    .gantt-key .work i { background: #6b9fd4; }
-    .gantt-key .wait i { background: #e8b4b4; }
-    .gantt-key .merge i { background: #5fad8a; }
+    .gantt-key .t1 i { background: #5b8fc7; }
+    .gantt-key .t2 i { background: #3f7ab0; }
+    .gantt-key .idle i { background: #e8b4b4; }
+    .gantt-key .joint i { background: #5fad8a; }
     .gantt-key .queue i { background: #c4b5a0; }
   </style>
 </head>
@@ -582,94 +644,113 @@
 
         <div class="compare">
           <div class="compare-panel">
-            <h2>同步屏障 · 4 Lane</h2>
-            <p>齊步開始；快的要等最慢的，再一起 joint／下一輪。</p>
-            <div class="gantt" aria-label="同步屏障四條 Lane">
+            <h2>時間軸① · 同步屏障（4 Lane）</h2>
+            <p class="sub">同一輪一起開始。L1→L2→L3 陸續做完後只能 <strong>idle</strong>，全員要等最慢的 L4，才一起 joint／開下一輪。</p>
+            <div class="gantt" aria-label="同步屏障：三條先完變 idle，等最後一條">
+              <div class="gantt-axis">
+                <div></div>
+                <div class="marks">
+                  <span>task #1（同輪）</span>
+                  <span>L1–L3 idle · 等 L4</span>
+                  <span>joint</span>
+                </div>
+              </div>
               <div class="gantt-row">
                 <div class="gantt-label">L1</div>
-                <div class="bars" title="L1 最快，大量空等">
-                  <span class="work"></span><span class="work"></span><span class="wait"></span><span class="wait"></span>
-                  <span class="wait"></span><span class="wait"></span><span class="merge"></span><span class="merge"></span>
-                  <span class="work"></span><span class="work"></span><span class="wait"></span><span class="wait"></span>
-                  <span class="wait"></span><span class="wait"></span><span class="merge"></span><span class="merge"></span>
+                <div class="track">
+                  <div class="seg t1 short">task#1 完</div>
+                  <div class="seg idle long">idle 等 L4</div>
+                  <div class="seg joint">joint</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L2</div>
-                <div class="bars" title="L2 中速，仍有空等">
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="wait"></span>
-                  <span class="wait"></span><span class="wait"></span><span class="merge"></span><span class="merge"></span>
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="wait"></span>
-                  <span class="wait"></span><span class="wait"></span><span class="merge"></span><span class="merge"></span>
+                <div class="track">
+                  <div class="seg t1 mid">task#1 完</div>
+                  <div class="seg idle mid">idle 等 L4</div>
+                  <div class="seg joint">joint</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L3</div>
-                <div class="bars" title="L3 偏慢">
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="work"></span>
-                  <span class="wait"></span><span class="wait"></span><span class="merge"></span><span class="merge"></span>
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="work"></span>
-                  <span class="wait"></span><span class="wait"></span><span class="merge"></span><span class="merge"></span>
+                <div class="track">
+                  <div class="seg t1" style="flex:5">task#1 完</div>
+                  <div class="seg idle short">idle 等 L4</div>
+                  <div class="seg joint">joint</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L4</div>
-                <div class="bars" title="L4 最慢，決定屏障何時落下">
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="work"></span>
-                  <span class="work"></span><span class="work"></span><span class="merge"></span><span class="merge"></span>
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="work"></span>
-                  <span class="work"></span><span class="work"></span><span class="merge"></span><span class="merge"></span>
+                <div class="track">
+                  <div class="seg t1 long">task#1 還在做（最慢）</div>
+                  <div class="seg joint">joint</div>
                 </div>
               </div>
             </div>
+            <p class="callout bad">重點：L1／L2／L3 已經完成，但不能開新 task——空等粉紅段，直到 L4 到齊才 joint。</p>
           </div>
+
           <div class="compare-panel">
-            <h2>Continuous · 4 Lane</h2>
-            <p>誰先完誰開下一單；只有 rebase／merge 口串行。</p>
-            <div class="gantt" aria-label="Continuous 四條 Lane">
+            <h2>時間軸② · Continuous（4 Lane）</h2>
+            <p class="sub">同樣 L1→L2→L3 陸續先完，但各自立刻領 <strong>新 task</strong>；L4 慢也不拖住別人。只有要合進 HEAD 時才短暫排隊。</p>
+            <div class="gantt" aria-label="Continuous：三條先完各自開新 task">
+              <div class="gantt-axis">
+                <div></div>
+                <div class="marks" style="grid-template-columns: 5fr 5fr 4fr 2fr;">
+                  <span>各自 task#1</span>
+                  <span>先完的開 task#2</span>
+                  <span>繼續 task#2／#3</span>
+                  <span>merge</span>
+                </div>
+              </div>
               <div class="gantt-row">
                 <div class="gantt-label">L1</div>
-                <div class="bars" title="L1 幾乎不停：量完即下一 attempt">
-                  <span class="work"></span><span class="work"></span><span class="merge"></span><span class="work"></span>
-                  <span class="work"></span><span class="queue"></span><span class="merge"></span><span class="work"></span>
-                  <span class="work"></span><span class="work"></span><span class="merge"></span><span class="work"></span>
-                  <span class="work"></span><span class="queue"></span><span class="merge"></span><span class="work"></span>
+                <div class="track">
+                  <div class="seg t1 short">task#1</div>
+                  <div class="seg t2">立刻 task#2</div>
+                  <div class="seg t2b">task#3</div>
+                  <div class="seg queue">Q</div>
+                  <div class="seg merge">M</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L2</div>
-                <div class="bars" title="L2 與 L1 錯開，無屏障空等">
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="merge"></span>
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="queue"></span>
-                  <span class="merge"></span><span class="work"></span><span class="work"></span><span class="work"></span>
-                  <span class="merge"></span><span class="work"></span><span class="work"></span><span class="work"></span>
+                <div class="track">
+                  <div class="seg t1 mid">task#1</div>
+                  <div class="seg t2">立刻 task#2</div>
+                  <div class="seg t2b" style="flex:3">task#3</div>
+                  <div class="seg queue">Q</div>
+                  <div class="seg merge">M</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L3</div>
-                <div class="bars" title="L3 retain 後立刻再派">
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="work"></span>
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="work"></span>
-                  <span class="queue"></span><span class="merge"></span><span class="work"></span><span class="work"></span>
-                  <span class="work"></span><span class="work"></span><span class="merge"></span><span class="work"></span>
+                <div class="track">
+                  <div class="seg t1" style="flex:5">task#1</div>
+                  <div class="seg t2">立刻 task#2</div>
+                  <div class="seg queue">Q</div>
+                  <div class="seg merge">M</div>
                 </div>
               </div>
               <div class="gantt-row">
                 <div class="gantt-label">L4</div>
-                <div class="bars" title="L4 最慢也不拖住別人">
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="work"></span>
-                  <span class="work"></span><span class="work"></span><span class="merge"></span><span class="work"></span>
-                  <span class="work"></span><span class="work"></span><span class="work"></span><span class="work"></span>
-                  <span class="work"></span><span class="work"></span><span class="queue"></span><span class="merge"></span>
+                <div class="track">
+                  <div class="seg t1 long">task#1（仍最慢）</div>
+                  <div class="seg t2" style="flex:3">才開 task#2</div>
+                  <div class="seg queue">Q</div>
+                  <div class="seg merge">M</div>
                 </div>
               </div>
             </div>
+            <p class="callout good">重點：L1／L2／L3 做完就開新 task，圖上幾乎沒有粉紅 idle；L4 未完也不阻擋其他 Lane 繁忙。</p>
           </div>
+
           <div class="gantt-key">
-            <span class="work"><i></i>改／量</span>
-            <span class="wait"><i></i>屏障空等</span>
+            <span class="t1"><i></i>task#1</span>
+            <span class="t2"><i></i>新 task（#2／#3）</span>
+            <span class="idle"><i></i>屏障空等（等最慢 Lane）</span>
             <span class="queue"><i></i>等 merge 口</span>
-            <span class="merge"><i></i>rebase／merge</span>
+            <span class="joint"><i></i>joint／rebase+merge</span>
           </div>
         </div>
       </section>
